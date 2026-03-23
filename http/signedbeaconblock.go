@@ -27,6 +27,7 @@ import (
 	"github.com/attestantio/go-eth2-client/spec/capella"
 	"github.com/attestantio/go-eth2-client/spec/deneb"
 	"github.com/attestantio/go-eth2-client/spec/electra"
+	"github.com/attestantio/go-eth2-client/spec/gloas"
 	"github.com/attestantio/go-eth2-client/spec/phase0"
 	dynssz "github.com/pk910/dynamic-ssz"
 )
@@ -180,22 +181,25 @@ func (s *Service) signedBeaconBlockFromSSZ(ctx context.Context,
 			return nil, errors.Join(errors.New("failed to decode fulu signed block contents"), err)
 		}
 	case spec.DataVersionGloas:
-		response.Data.Gloas = &electra.SignedBeaconBlock{}
+		response.Data.Gloas, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body),
+			&gloas.SignedBeaconBlock{})
+		// Gloas uses dynamic-ssz for SSZ decoding
 		if s.customSpecSupport {
 			err = dynSSZ.UnmarshalSSZ(response.Data.Gloas, res.body)
 		} else {
-			err = response.Data.Gloas.UnmarshalSSZ(res.body)
+			err = dynSSZ.UnmarshalSSZ(response.Data.Gloas, res.body)
 		}
 
 		if err != nil {
 			return nil, errors.Join(errors.New("failed to decode gloas signed block contents"), err)
 		}
 	case spec.DataVersionHeze:
-		response.Data.Heze = &electra.SignedBeaconBlock{}
+		response.Data.Heze = &gloas.SignedBeaconBlockHeze{}
+		// Heze uses dynamic-ssz for SSZ decoding
 		if s.customSpecSupport {
 			err = dynSSZ.UnmarshalSSZ(response.Data.Heze, res.body)
 		} else {
-			err = response.Data.Heze.UnmarshalSSZ(res.body)
+			err = dynSSZ.UnmarshalSSZ(response.Data.Heze, res.body)
 		}
 
 		if err != nil {
@@ -248,11 +252,11 @@ func (*Service) signedBeaconBlockFromJSON(res *httpResponse) (*api.Response[*spe
 		)
 	case spec.DataVersionGloas:
 		response.Data.Gloas, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body),
-			&electra.SignedBeaconBlock{},
+			&gloas.SignedBeaconBlock{},
 		)
 	case spec.DataVersionHeze:
 		response.Data.Heze, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body),
-			&electra.SignedBeaconBlock{},
+			&gloas.SignedBeaconBlockHeze{},
 		)
 	default:
 		return nil, fmt.Errorf("unhandled version %s", res.consensusVersion)

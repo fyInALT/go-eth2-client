@@ -15,12 +15,14 @@ package spec
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/attestantio/go-eth2-client/spec/altair"
 	"github.com/attestantio/go-eth2-client/spec/bellatrix"
 	"github.com/attestantio/go-eth2-client/spec/capella"
 	"github.com/attestantio/go-eth2-client/spec/deneb"
 	"github.com/attestantio/go-eth2-client/spec/electra"
+	"github.com/attestantio/go-eth2-client/spec/gloas"
 	"github.com/attestantio/go-eth2-client/spec/phase0"
 )
 
@@ -34,8 +36,8 @@ type VersionedSignedBeaconBlock struct {
 	Deneb     *deneb.SignedBeaconBlock
 	Electra   *electra.SignedBeaconBlock
 	Fulu      *electra.SignedBeaconBlock
-	Gloas     *electra.SignedBeaconBlock
-	Heze      *electra.SignedBeaconBlock
+	Gloas     *gloas.SignedBeaconBlock
+	Heze      *gloas.SignedBeaconBlockHeze
 }
 
 // Slot returns the slot of the signed beacon block.
@@ -205,17 +207,17 @@ func (v *VersionedSignedBeaconBlock) ExecutionBlockHash() (phase0.Hash32, error)
 
 		return v.Fulu.Message.Body.ExecutionPayload.BlockHash, nil
 	case DataVersionGloas:
-		if v.Gloas == nil || v.Gloas.Message == nil || v.Gloas.Message.Body == nil || v.Gloas.Message.Body.ExecutionPayload == nil {
+		if v.Gloas == nil || v.Gloas.Message == nil || v.Gloas.Message.Body == nil || v.Gloas.Message.Body.SignedExecutionPayloadBid == nil || v.Gloas.Message.Body.SignedExecutionPayloadBid.Message == nil {
 			return phase0.Hash32{}, errors.New("no gloas block")
 		}
 
-		return v.Gloas.Message.Body.ExecutionPayload.BlockHash, nil
+		return v.Gloas.Message.Body.SignedExecutionPayloadBid.Message.BlockHash, nil
 	case DataVersionHeze:
-		if v.Heze == nil || v.Heze.Message == nil || v.Heze.Message.Body == nil || v.Heze.Message.Body.ExecutionPayload == nil {
+		if v.Heze == nil || v.Heze.Message == nil || v.Heze.Message.Body == nil || v.Heze.Message.Body.SignedExecutionPayloadBid == nil || v.Heze.Message.Body.SignedExecutionPayloadBid.Message == nil {
 			return phase0.Hash32{}, errors.New("no heze block")
 		}
 
-		return v.Heze.Message.Body.ExecutionPayload.BlockHash, nil
+		return v.Heze.Message.Body.SignedExecutionPayloadBid.Message.BlockHash, nil
 	default:
 		return phase0.Hash32{}, errors.New("unknown version")
 	}
@@ -264,17 +266,11 @@ func (v *VersionedSignedBeaconBlock) ExecutionBlockNumber() (uint64, error) {
 
 		return v.Fulu.Message.Body.ExecutionPayload.BlockNumber, nil
 	case DataVersionGloas:
-		if v.Gloas == nil || v.Gloas.Message == nil || v.Gloas.Message.Body == nil || v.Gloas.Message.Body.ExecutionPayload == nil {
-			return 0, errors.New("no gloas block")
-		}
-
-		return v.Gloas.Message.Body.ExecutionPayload.BlockNumber, nil
+		// Gloas uses ePBS - block number is not in the bid, it's in the separate execution payload
+		return 0, errors.New("block number not available in Gloas bid")
 	case DataVersionHeze:
-		if v.Heze == nil || v.Heze.Message == nil || v.Heze.Message.Body == nil || v.Heze.Message.Body.ExecutionPayload == nil {
-			return 0, errors.New("no heze block")
-		}
-
-		return v.Heze.Message.Body.ExecutionPayload.BlockNumber, nil
+		// Heze uses ePBS - block number is not in the bid, it's in the separate execution payload
+		return 0, errors.New("block number not available in Heze bid")
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -327,17 +323,11 @@ func (v *VersionedSignedBeaconBlock) ExecutionTransactions() ([]bellatrix.Transa
 
 		return v.Fulu.Message.Body.ExecutionPayload.Transactions, nil
 	case DataVersionGloas:
-		if v.Gloas == nil || v.Gloas.Message == nil || v.Gloas.Message.Body == nil || v.Gloas.Message.Body.ExecutionPayload == nil {
-			return nil, errors.New("no gloas block")
-		}
-
-		return v.Gloas.Message.Body.ExecutionPayload.Transactions, nil
+		// Gloas uses ePBS - transactions are not in the bid
+		return nil, errors.New("transactions not available in Gloas bid")
 	case DataVersionHeze:
-		if v.Heze == nil || v.Heze.Message == nil || v.Heze.Message.Body == nil || v.Heze.Message.Body.ExecutionPayload == nil {
-			return nil, errors.New("no heze block")
-		}
-
-		return v.Heze.Message.Body.ExecutionPayload.Transactions, nil
+		// Heze uses ePBS - transactions are not in the bid
+		return nil, errors.New("transactions not available in Heze bid")
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -1383,17 +1373,11 @@ func (v *VersionedSignedBeaconBlock) Withdrawals() ([]*capella.Withdrawal, error
 
 		return v.Fulu.Message.Body.ExecutionPayload.Withdrawals, nil
 	case DataVersionGloas:
-		if v.Gloas == nil || v.Gloas.Message == nil || v.Gloas.Message.Body == nil || v.Gloas.Message.Body.ExecutionPayload == nil {
-			return nil, errors.New("no gloas block")
-		}
-
-		return v.Gloas.Message.Body.ExecutionPayload.Withdrawals, nil
+		// Gloas uses ePBS - withdrawals are not in the bid
+		return nil, errors.New("withdrawals not available in Gloas bid")
 	case DataVersionHeze:
-		if v.Heze == nil || v.Heze.Message == nil || v.Heze.Message.Body == nil || v.Heze.Message.Body.ExecutionPayload == nil {
-			return nil, errors.New("no heze block")
-		}
-
-		return v.Heze.Message.Body.ExecutionPayload.Withdrawals, nil
+		// Heze uses ePBS - withdrawals are not in the bid
+		return nil, errors.New("withdrawals not available in Heze bid")
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -1429,17 +1413,17 @@ func (v *VersionedSignedBeaconBlock) BlobKZGCommitments() ([]deneb.KZGCommitment
 
 		return v.Fulu.Message.Body.BlobKZGCommitments, nil
 	case DataVersionGloas:
-		if v.Gloas == nil || v.Gloas.Message == nil || v.Gloas.Message.Body == nil {
+		if v.Gloas == nil || v.Gloas.Message == nil || v.Gloas.Message.Body == nil || v.Gloas.Message.Body.SignedExecutionPayloadBid == nil || v.Gloas.Message.Body.SignedExecutionPayloadBid.Message == nil {
 			return nil, errors.New("no gloas block")
 		}
 
-		return v.Gloas.Message.Body.BlobKZGCommitments, nil
+		return v.Gloas.Message.Body.SignedExecutionPayloadBid.Message.BlobKZGCommitments, nil
 	case DataVersionHeze:
-		if v.Heze == nil || v.Heze.Message == nil || v.Heze.Message.Body == nil {
+		if v.Heze == nil || v.Heze.Message == nil || v.Heze.Message.Body == nil || v.Heze.Message.Body.SignedExecutionPayloadBid == nil || v.Heze.Message.Body.SignedExecutionPayloadBid.Message == nil {
 			return nil, errors.New("no heze block")
 		}
 
-		return v.Heze.Message.Body.BlobKZGCommitments, nil
+		return v.Heze.Message.Body.SignedExecutionPayloadBid.Message.BlobKZGCommitments, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -1473,17 +1457,11 @@ func (v *VersionedSignedBeaconBlock) ExecutionRequests() (*electra.ExecutionRequ
 
 		return v.Fulu.Message.Body.ExecutionRequests, nil
 	case DataVersionGloas:
-		if v.Gloas == nil || v.Gloas.Message == nil || v.Gloas.Message.Body == nil {
-			return nil, errors.New("no gloas block")
-		}
-
-		return v.Gloas.Message.Body.ExecutionRequests, nil
+		// Gloas uses ePBS - execution requests are not in the block
+		return nil, errors.New("execution requests not available in Gloas block")
 	case DataVersionHeze:
-		if v.Heze == nil || v.Heze.Message == nil || v.Heze.Message.Body == nil {
-			return nil, errors.New("no heze block")
-		}
-
-		return v.Heze.Message.Body.ExecutionRequests, nil
+		// Heze uses ePBS - execution requests are not in the block
+		return nil, errors.New("execution requests not available in Heze block")
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -1531,17 +1509,11 @@ func (v *VersionedSignedBeaconBlock) ExecutionPayload() (*VersionedExecutionPayl
 
 		versionedExecutionPayload.Fulu = v.Fulu.Message.Body.ExecutionPayload
 	case DataVersionGloas:
-		if v.Gloas == nil || v.Gloas.Message == nil || v.Gloas.Message.Body == nil {
-			return nil, errors.New("no gloas block")
-		}
-
-		versionedExecutionPayload.Fulu = v.Gloas.Message.Body.ExecutionPayload
+		// Gloas uses ePBS - execution payload is not in the block
+		return nil, errors.New("execution payload not available in Gloas block")
 	case DataVersionHeze:
-		if v.Heze == nil || v.Heze.Message == nil || v.Heze.Message.Body == nil {
-			return nil, errors.New("no heze block")
-		}
-
-		versionedExecutionPayload.Fulu = v.Heze.Message.Body.ExecutionPayload
+		// Heze uses ePBS - execution payload is not in the block
+		return nil, errors.New("execution payload not available in Heze block")
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -1598,14 +1570,12 @@ func (v *VersionedSignedBeaconBlock) String() string {
 		if v.Gloas == nil {
 			return ""
 		}
-
-		return v.Gloas.String()
+		return fmt.Sprintf("%+v", v.Gloas)
 	case DataVersionHeze:
 		if v.Heze == nil {
 			return ""
 		}
-
-		return v.Heze.String()
+		return fmt.Sprintf("%+v", v.Heze)
 	default:
 		return "unknown version"
 	}
