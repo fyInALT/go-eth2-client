@@ -28,6 +28,7 @@ import (
 	"github.com/attestantio/go-eth2-client/spec/deneb"
 	"github.com/attestantio/go-eth2-client/spec/electra"
 	"github.com/attestantio/go-eth2-client/spec/fulu"
+	"github.com/attestantio/go-eth2-client/spec/gloas"
 	"github.com/attestantio/go-eth2-client/spec/phase0"
 	dynssz "github.com/pk910/dynamic-ssz"
 )
@@ -168,26 +169,32 @@ func (s *Service) beaconStateFromSSZ(ctx context.Context, res *httpResponse) (*a
 			return nil, errors.Join(errors.New("failed to decode fulu beacon state"), err)
 		}
 case spec.DataVersionGloas:
-		response.Data.Gloas = &fulu.BeaconState{}
-		if s.customSpecSupport {
-			err = dynSSZ.UnmarshalSSZ(response.Data.Gloas, res.body)
-		} else {
-			err = response.Data.Gloas.UnmarshalSSZ(res.body)
+		response.Data.Gloas = &gloas.BeaconState{}
+		// Gloas requires dynSSZ due to dynamic SSZ tags
+		if dynSSZ == nil {
+			specs, err := s.Spec(ctx, &api.SpecOpts{})
+			if err != nil {
+				return nil, errors.Join(errors.New("failed to request specs for gloas state"), err)
+			}
+			dynSSZ = dynssz.NewDynSsz(specs.Data)
 		}
-
+		err = dynSSZ.UnmarshalSSZ(response.Data.Gloas, res.body)
 		if err != nil {
-			return nil, errors.Join(errors.New("failed to decode fulu beacon state"), err)
+			return nil, errors.Join(errors.New("failed to decode gloas beacon state"), err)
 		}
-case spec.DataVersionHeze:
-		response.Data.Heze = &fulu.BeaconState{}
-		if s.customSpecSupport {
-			err = dynSSZ.UnmarshalSSZ(response.Data.Heze, res.body)
-		} else {
-			err = response.Data.Heze.UnmarshalSSZ(res.body)
+	case spec.DataVersionHeze:
+		response.Data.Heze = &gloas.BeaconStateHeze{}
+		// Heze requires dynSSZ due to dynamic SSZ tags
+		if dynSSZ == nil {
+			specs, err := s.Spec(ctx, &api.SpecOpts{})
+			if err != nil {
+				return nil, errors.Join(errors.New("failed to request specs for heze state"), err)
+			}
+			dynSSZ = dynssz.NewDynSsz(specs.Data)
 		}
-
+		err = dynSSZ.UnmarshalSSZ(response.Data.Heze, res.body)
 		if err != nil {
-			return nil, errors.Join(errors.New("failed to decode fulu beacon state"), err)
+			return nil, errors.Join(errors.New("failed to decode heze beacon state"), err)
 		}
 	default:
 		return nil, fmt.Errorf("unhandled state version %s", res.consensusVersion)
@@ -221,9 +228,9 @@ func (*Service) beaconStateFromJSON(res *httpResponse) (*api.Response[*spec.Vers
 	case spec.DataVersionFulu:
 		response.Data.Fulu, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &fulu.BeaconState{})
 case spec.DataVersionGloas:
-		response.Data.Gloas, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &fulu.BeaconState{})
-case spec.DataVersionHeze:
-		response.Data.Heze, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &fulu.BeaconState{})
+		response.Data.Gloas, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &gloas.BeaconState{})
+	case spec.DataVersionHeze:
+		response.Data.Heze, response.Metadata, err = decodeJSONResponse(bytes.NewReader(res.body), &gloas.BeaconStateHeze{})
 	default:
 		err = fmt.Errorf("unsupported version %s", res.consensusVersion)
 	}

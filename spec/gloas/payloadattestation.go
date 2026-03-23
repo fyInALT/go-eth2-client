@@ -19,17 +19,17 @@ import (
 
 // PayloadAttestationData represents the data in a payload attestation.
 type PayloadAttestationData struct {
-	BeaconBlockRoot   phase0.Root `ssz-size:"32"`
-	Slot              phase0.Slot
-	PayloadPresent    bool
-	BlobDataAvailable bool
+	BeaconBlockRoot   phase0.Root `json:"beacon_block_root" ssz-size:"32"`
+	Slot              phase0.Slot `json:"slot"`
+	PayloadPresent    bool        `json:"payload_present"`
+	BlobDataAvailable bool        `json:"blob_data_available"`
 }
 
 // PayloadAttestation represents a payload attestation from the Payload Timing Committee.
 // This is used in Gloas (EIP-7732 ePBS) and Heze (EIP-7805 FOCIL) forks.
 // PTCSize is 512, so aggregation_bits is a BitVector[512] = 64 bytes.
 type PayloadAttestation struct {
-	AggregationBits [64]byte         `ssz-size:"64"` // BitVector[512] = 64 bytes
-	Data            PayloadAttestationData
-	Signature       phase0.BLSSignature `ssz-size:"96"`
+	AggregationBits [64]byte            `json:"aggregation_bits" ssz-size:"64"` // BitVector[512] = 64 bytes
+	Data            PayloadAttestationData `json:"data"`
+	Signature       phase0.BLSSignature `json:"signature" ssz-size:"96"`
 }

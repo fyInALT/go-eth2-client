@@ -22,45 +22,47 @@ import (
 // This is used in Gloas (EIP-7732 ePBS) fork. Heze uses ExecutionPayloadBidHeze which has
 // additional InclusionListBits field.
 type ExecutionPayloadBid struct {
-	ParentBlockHash   phase0.Hash32         `ssz-size:"32"`
-	ParentBlockRoot   phase0.Root           `ssz-size:"32"`
-	BlockHash         phase0.Hash32         `ssz-size:"32"`
-	PrevRandao        phase0.Hash32         `ssz-size:"32"`
-	FeeRecipient      [20]byte              `ssz-size:"20"`
-	GasLimit          uint64
-	BuilderIndex      uint64
-	Slot              phase0.Slot
-	Value             uint64
-	ExecutionPayment  uint64
-	BlobKZGCommitments []deneb.KZGCommitment `dynssz-max:"MAX_BLOB_COMMITMENTS_PER_BLOCK" ssz-max:"4096" ssz-size:"?,48"`
+	ParentBlockHash   phase0.Hash32         `json:"parent_block_hash" ssz-size:"32"`
+	ParentBlockRoot   phase0.Root           `json:"parent_block_root" ssz-size:"32"`
+	BlockHash         phase0.Hash32         `json:"block_hash" ssz-size:"32"`
+	PrevRandao        phase0.Hash32         `json:"prev_randao" ssz-size:"32"`
+	FeeRecipient      [20]byte              `json:"fee_recipient" ssz-size:"20"`
+	GasLimit          uint64                `json:"gas_limit"`
+	BuilderIndex      uint64                `json:"builder_index"`
+	Slot              phase0.Slot           `json:"slot"`
+	Value             uint64                `json:"value"`
+	ExecutionPayment  uint64                `json:"execution_payment"`
+	BlobKZGCommitments []deneb.KZGCommitment `json:"blob_kzg_commitments" dynssz-max:"MAX_BLOB_COMMITMENTS_PER_BLOCK" ssz-max:"4096" ssz-size:"?,48"`
 }
 
 // ExecutionPayloadBidHeze represents an execution payload bid from a builder for Heze fork.
 // This extends the Gloas ExecutionPayloadBid with InclusionListBits (EIP-7805 FOCIL).
 type ExecutionPayloadBidHeze struct {
-	ParentBlockHash   phase0.Hash32         `ssz-size:"32"`
-	ParentBlockRoot   phase0.Root           `ssz-size:"32"`
-	BlockHash         phase0.Hash32         `ssz-size:"32"`
-	PrevRandao        phase0.Hash32         `ssz-size:"32"`
-	FeeRecipient      [20]byte              `ssz-size:"20"`
-	GasLimit          uint64
-	BuilderIndex      uint64
-	Slot              phase0.Slot
-	Value             uint64
-	ExecutionPayment  uint64
-	BlobKZGCommitments []deneb.KZGCommitment `dynssz-max:"MAX_BLOB_COMMITMENTS_PER_BLOCK" ssz-max:"4096" ssz-size:"?,48"`
+	ParentBlockHash   phase0.Hash32         `json:"parent_block_hash" ssz-size:"32"`
+	ParentBlockRoot   phase0.Root           `json:"parent_block_root" ssz-size:"32"`
+	BlockHash         phase0.Hash32         `json:"block_hash" ssz-size:"32"`
+	PrevRandao        phase0.Hash32         `json:"prev_randao" ssz-size:"32"`
+	FeeRecipient      [20]byte              `json:"fee_recipient" ssz-size:"20"`
+	GasLimit          uint64                `json:"gas_limit"`
+	BuilderIndex      uint64                `json:"builder_index"`
+	Slot              phase0.Slot           `json:"slot"`
+	Value             uint64                `json:"value"`
+	ExecutionPayment  uint64                `json:"execution_payment"`
+	BlobKZGCommitments []deneb.KZGCommitment `json:"blob_kzg_commitments" dynssz-max:"MAX_BLOB_COMMITMENTS_PER_BLOCK" ssz-max:"4096" ssz-size:"?,48"`
 	// InclusionListBits is a BitVector[16] indicating which IL committee members' ILs are satisfied
-	InclusionListBits [2]byte               `ssz-size:"2"`
+	InclusionListBits [2]byte               `json:"inclusion_list_bits" ssz-size:"2"`
 }
 
 // SignedExecutionPayloadBid represents a signed execution payload bid for Gloas.
+// The JSON tag "message_gloas" matches the Lighthouse API response format.
 type SignedExecutionPayloadBid struct {
-	Message   *ExecutionPayloadBid
-	Signature phase0.BLSSignature `ssz-size:"96"`
+	Message   *ExecutionPayloadBid    `json:"message_gloas"`
+	Signature phase0.BLSSignature     `json:"signature" ssz-size:"96"`
 }
 
 // SignedExecutionPayloadBidHeze represents a signed execution payload bid for Heze.
+// The JSON tag "message_heze" matches the Lighthouse API response format.
 type SignedExecutionPayloadBidHeze struct {
-	Message   *ExecutionPayloadBidHeze
-	Signature phase0.BLSSignature `ssz-size:"96"`
+	Message   *ExecutionPayloadBidHeze `json:"message_heze"`
+	Signature phase0.BLSSignature      `json:"signature" ssz-size:"96"`
 }

@@ -30,35 +30,35 @@ import (
 // - Has SignedExecutionPayloadBid
 // - Has PayloadAttestations
 type BeaconBlockBody struct {
-	RANDAOReveal              phase0.BLSSignature                    `ssz-size:"96"`
-	ETH1Data                  *phase0.ETH1Data
-	Graffiti                  [32]byte                               `ssz-size:"32"`
-	ProposerSlashings         []*phase0.ProposerSlashing             `dynssz-max:"MAX_PROPOSER_SLASHINGS" ssz-max:"16"`
-	AttesterSlashings         []*electra.AttesterSlashing            `dynssz-max:"MAX_ATTESTER_SLASHINGS_ELECTRA" ssz-max:"2"`
-	Attestations              []*electra.Attestation                 `dynssz-max:"MAX_ATTESTATIONS_ELECTRA" ssz-max:"128"`
-	Deposits                  []*phase0.Deposit                      `dynssz-max:"MAX_DEPOSITS" ssz-max:"16"`
-	VoluntaryExits            []*phase0.SignedVoluntaryExit          `dynssz-max:"MAX_VOLUNTARY_EXITS" ssz-max:"16"`
-	SyncAggregate             *altair.SyncAggregate
-	BLSToExecutionChanges     []*capella.SignedBLSToExecutionChange  `dynssz-max:"MAX_BLS_TO_EXECUTION_CHANGES" ssz-max:"16"`
-	SignedExecutionPayloadBid *SignedExecutionPayloadBid
-	PayloadAttestations       []PayloadAttestation                   `dynssz-max:"MAX_PAYLOAD_ATTESTATIONS" ssz-max:"4"`
+	RANDAOReveal              phase0.BLSSignature                    `json:"randao_reveal" ssz-size:"96"`
+	ETH1Data                  *phase0.ETH1Data                       `json:"eth1_data"`
+	Graffiti                  [32]byte                               `json:"graffiti" ssz-size:"32"`
+	ProposerSlashings         []*phase0.ProposerSlashing             `json:"proposer_slashings" dynssz-max:"MAX_PROPOSER_SLASHINGS" ssz-max:"16"`
+	AttesterSlashings         []*electra.AttesterSlashing            `json:"attester_slashings" dynssz-max:"MAX_ATTESTER_SLASHINGS_ELECTRA" ssz-max:"2"`
+	Attestations              []*electra.Attestation                 `json:"attestations" dynssz-max:"MAX_ATTESTATIONS_ELECTRA" ssz-max:"128"`
+	Deposits                  []*phase0.Deposit                      `json:"deposits" dynssz-max:"MAX_DEPOSITS" ssz-max:"16"`
+	VoluntaryExits            []*phase0.SignedVoluntaryExit          `json:"voluntary_exits" dynssz-max:"MAX_VOLUNTARY_EXITS" ssz-max:"16"`
+	SyncAggregate             *altair.SyncAggregate                  `json:"sync_aggregate"`
+	BLSToExecutionChanges     []*capella.SignedBLSToExecutionChange  `json:"bls_to_execution_changes" dynssz-max:"MAX_BLS_TO_EXECUTION_CHANGES" ssz-max:"16"`
+	SignedExecutionPayloadBid *SignedExecutionPayloadBid             `json:"signed_execution_payload_bid"`
+	PayloadAttestations       []PayloadAttestation                   `json:"payload_attestations" dynssz-max:"MAX_PAYLOAD_ATTESTATIONS" ssz-max:"4"`
 }
 
 // BeaconBlockBodyHeze represents a beacon block body for Heze fork.
 // Similar to Gloas but uses SignedExecutionPayloadBidHeze with InclusionListBits.
 type BeaconBlockBodyHeze struct {
-	RANDAOReveal                  phase0.BLSSignature                    `ssz-size:"96"`
-	ETH1Data                      *phase0.ETH1Data
-	Graffiti                      [32]byte                               `ssz-size:"32"`
-	ProposerSlashings             []*phase0.ProposerSlashing             `dynssz-max:"MAX_PROPOSER_SLASHINGS" ssz-max:"16"`
-	AttesterSlashings             []*electra.AttesterSlashing            `dynssz-max:"MAX_ATTESTER_SLASHINGS_ELECTRA" ssz-max:"2"`
-	Attestations                  []*electra.Attestation                 `dynssz-max:"MAX_ATTESTATIONS_ELECTRA" ssz-max:"128"`
-	Deposits                      []*phase0.Deposit                      `dynssz-max:"MAX_DEPOSITS" ssz-max:"16"`
-	VoluntaryExits                []*phase0.SignedVoluntaryExit          `dynssz-max:"MAX_VOLUNTARY_EXITS" ssz-max:"16"`
-	SyncAggregate                 *altair.SyncAggregate
-	BLSToExecutionChanges         []*capella.SignedBLSToExecutionChange  `dynssz-max:"MAX_BLS_TO_EXECUTION_CHANGES" ssz-max:"16"`
-	SignedExecutionPayloadBid     *SignedExecutionPayloadBidHeze
-	PayloadAttestations           []PayloadAttestation                   `dynssz-max:"MAX_PAYLOAD_ATTESTATIONS" ssz-max:"4"`
+	RANDAOReveal                  phase0.BLSSignature                    `json:"randao_reveal" ssz-size:"96"`
+	ETH1Data                      *phase0.ETH1Data                       `json:"eth1_data"`
+	Graffiti                      [32]byte                               `json:"graffiti" ssz-size:"32"`
+	ProposerSlashings             []*phase0.ProposerSlashing             `json:"proposer_slashings" dynssz-max:"MAX_PROPOSER_SLASHINGS" ssz-max:"16"`
+	AttesterSlashings             []*electra.AttesterSlashing            `json:"attester_slashings" dynssz-max:"MAX_ATTESTER_SLASHINGS_ELECTRA" ssz-max:"2"`
+	Attestations                  []*electra.Attestation                 `json:"attestations" dynssz-max:"MAX_ATTESTATIONS_ELECTRA" ssz-max:"128"`
+	Deposits                      []*phase0.Deposit                      `json:"deposits" dynssz-max:"MAX_DEPOSITS" ssz-max:"16"`
+	VoluntaryExits                []*phase0.SignedVoluntaryExit          `json:"voluntary_exits" dynssz-max:"MAX_VOLUNTARY_EXITS" ssz-max:"16"`
+	SyncAggregate                 *altair.SyncAggregate                  `json:"sync_aggregate"`
+	BLSToExecutionChanges         []*capella.SignedBLSToExecutionChange  `json:"bls_to_execution_changes" dynssz-max:"MAX_BLS_TO_EXECUTION_CHANGES" ssz-max:"16"`
+	SignedExecutionPayloadBid     *SignedExecutionPayloadBidHeze         `json:"signed_execution_payload_bid"`
+	PayloadAttestations           []PayloadAttestation                   `json:"payload_attestations" dynssz-max:"MAX_PAYLOAD_ATTESTATIONS" ssz-max:"4"`
 }
 
 // HashTreeRoot returns the hash tree root of the beacon block body.

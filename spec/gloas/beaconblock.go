@@ -21,32 +21,32 @@ import (
 
 // BeaconBlock represents a beacon block for Gloas fork.
 type BeaconBlock struct {
-	Slot          phase0.Slot
-	ProposerIndex phase0.ValidatorIndex
-	ParentRoot    phase0.Root
-	StateRoot     phase0.Root
-	Body          *BeaconBlockBody
+	Slot          phase0.Slot          `json:"slot"`
+	ProposerIndex phase0.ValidatorIndex `json:"proposer_index"`
+	ParentRoot    phase0.Root          `json:"parent_root"`
+	StateRoot     phase0.Root          `json:"state_root"`
+	Body          *BeaconBlockBody     `json:"body"`
 }
 
 // BeaconBlockHeze represents a beacon block for Heze fork.
 type BeaconBlockHeze struct {
-	Slot          phase0.Slot
-	ProposerIndex phase0.ValidatorIndex
-	ParentRoot    phase0.Root
-	StateRoot     phase0.Root
-	Body          *BeaconBlockBodyHeze
+	Slot          phase0.Slot           `json:"slot"`
+	ProposerIndex phase0.ValidatorIndex `json:"proposer_index"`
+	ParentRoot    phase0.Root           `json:"parent_root"`
+	StateRoot     phase0.Root           `json:"state_root"`
+	Body          *BeaconBlockBodyHeze  `json:"body"`
 }
 
 // SignedBeaconBlock represents a signed beacon block for Gloas fork.
 type SignedBeaconBlock struct {
-	Message   *BeaconBlock
-	Signature phase0.BLSSignature
+	Message   *BeaconBlock      `json:"message"`
+	Signature phase0.BLSSignature `json:"signature"`
 }
 
 // SignedBeaconBlockHeze represents a signed beacon block for Heze fork.
 type SignedBeaconBlockHeze struct {
-	Message   *BeaconBlockHeze
-	Signature phase0.BLSSignature
+	Message   *BeaconBlockHeze    `json:"message"`
+	Signature phase0.BLSSignature `json:"signature"`
 }
 
 // HashTreeRoot returns the hash tree root of the beacon block.
