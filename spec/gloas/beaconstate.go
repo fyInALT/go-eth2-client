@@ -5,7 +5,7 @@
 //
 //     http://www.apache.org/licenses/LICENSE-2.0
 //
-// Unless required by applicable law agreed to in writing, software
+// Unless required by applicable law or agreed to in writing, software
 // distributed under the License is distributed on an "AS IS" BASIS,
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
@@ -19,13 +19,15 @@ import (
 	bitfield "github.com/OffchainLabs/go-bitfield"
 	"github.com/attestantio/go-eth2-client/spec/altair"
 	"github.com/attestantio/go-eth2-client/spec/capella"
-	"github.com/attestantio/go-eth2-client/spec/deneb"
 	"github.com/attestantio/go-eth2-client/spec/electra"
 	"github.com/attestantio/go-eth2-client/spec/phase0"
 	"github.com/goccy/go-yaml"
 )
 
 // BeaconState represents a Gloas beacon state.
+// Field order MUST match Lighthouse's BeaconStateGloas in consensus/types/src/state/beacon_state.rs
+// IMPORTANT: Gloas does NOT have latest_execution_payload_header field!
+// Instead, it has latest_execution_payload_bid.
 //
 //nolint:revive
 type BeaconState struct {
@@ -53,7 +55,9 @@ type BeaconState struct {
 	InactivityScores              []uint64 `dynssz-max:"VALIDATOR_REGISTRY_LIMIT" ssz-max:"1099511627776"`
 	CurrentSyncCommittee          *altair.SyncCommittee
 	NextSyncCommittee             *altair.SyncCommittee
-	LatestExecutionPayloadHeader  *deneb.ExecutionPayloadHeader
+	// NOTE: Gloas does NOT have latest_execution_payload_header!
+	// It only has latest_execution_payload_bid.
+	LatestExecutionPayloadBid     *ExecutionPayloadBid
 	NextWithdrawalIndex           capella.WithdrawalIndex
 	NextWithdrawalValidatorIndex  phase0.ValidatorIndex
 	HistoricalSummaries           []*capella.HistoricalSummary `dynssz-max:"HISTORICAL_ROOTS_LIMIT" ssz-max:"16777216"`
@@ -66,8 +70,8 @@ type BeaconState struct {
 	PendingDeposits               []*electra.PendingDeposit           `dynssz-max:"PENDING_DEPOSITS_LIMIT" ssz-max:"134217728"`
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal `dynssz-max:"PENDING_PARTIAL_WITHDRAWALS_LIMIT" ssz-max:"134217728"`
 	PendingConsolidations         []*electra.PendingConsolidation     `dynssz-max:"PENDING_CONSOLIDATIONS_LIMIT" ssz-max:"262144"`
-	ProposerLookahead             []phase0.ValidatorIndex             `dynssz-size:"(MIN_SEED_LOOKAHEAD+1)*SLOTS_PER_EPOCH" ssz-size:"64"`
-	// Gloas fields
+	ProposerLookahead             []uint64                           `dynssz-size:"(MIN_SEED_LOOKAHEAD+1)*SLOTS_PER_EPOCH" ssz-size:"64"`
+	// Gloas-specific fields
 	Builders                      []*Builder                         `dynssz-max:"BUILDER_REGISTRY_LIMIT" ssz-max:"1099511627776"`
 	NextWithdrawalBuilderIndex    uint64
 	ExecutionPayloadAvailability  []byte                             `ssz-size:"1024"` // SLOTS_PER_HISTORICAL_ROOT / 8 = 8192 bits = 1024 bytes
@@ -75,12 +79,13 @@ type BeaconState struct {
 	BuilderPendingWithdrawals     []*BuilderPendingWithdrawal         `dynssz-max:"BUILDER_PENDING_WITHDRAWALS_LIMIT" ssz-max:"262144"`
 	LatestBlockHash               phase0.Root                        `ssz-size:"32"`
 	PayloadExpectedWithdrawals    []*capella.Withdrawal              `dynssz-max:"MAX_WITHDRAWALS_PER_PAYLOAD" ssz-max:"16"`
-	LatestExecutionPayloadBid     *ExecutionPayloadBid
 }
 
 // BeaconStateHeze represents a Heze beacon state.
 // The only difference from Gloas is that LatestExecutionPayloadBid uses ExecutionPayloadBidHeze
 // which has an additional InclusionListBits field.
+// Field order MUST match Lighthouse's BeaconStateHeze.
+// IMPORTANT: Heze does NOT have latest_execution_payload_header field!
 //
 //nolint:revive
 type BeaconStateHeze struct {
@@ -108,7 +113,9 @@ type BeaconStateHeze struct {
 	InactivityScores              []uint64 `dynssz-max:"VALIDATOR_REGISTRY_LIMIT" ssz-max:"1099511627776"`
 	CurrentSyncCommittee          *altair.SyncCommittee
 	NextSyncCommittee             *altair.SyncCommittee
-	LatestExecutionPayloadHeader  *deneb.ExecutionPayloadHeader
+	// NOTE: Heze does NOT have latest_execution_payload_header!
+	// It only has latest_execution_payload_bid (with InclusionListBits).
+	LatestExecutionPayloadBid     *ExecutionPayloadBidHeze
 	NextWithdrawalIndex           capella.WithdrawalIndex
 	NextWithdrawalValidatorIndex  phase0.ValidatorIndex
 	HistoricalSummaries           []*capella.HistoricalSummary `dynssz-max:"HISTORICAL_ROOTS_LIMIT" ssz-max:"16777216"`
@@ -121,8 +128,8 @@ type BeaconStateHeze struct {
 	PendingDeposits               []*electra.PendingDeposit           `dynssz-max:"PENDING_DEPOSITS_LIMIT" ssz-max:"134217728"`
 	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal `dynssz-max:"PENDING_PARTIAL_WITHDRAWALS_LIMIT" ssz-max:"134217728"`
 	PendingConsolidations         []*electra.PendingConsolidation     `dynssz-max:"PENDING_CONSOLIDATIONS_LIMIT" ssz-max:"262144"`
-	ProposerLookahead             []phase0.ValidatorIndex             `dynssz-size:"(MIN_SEED_LOOKAHEAD+1)*SLOTS_PER_EPOCH" ssz-size:"64"`
-	// Gloas fields
+	ProposerLookahead             []uint64                           `dynssz-size:"(MIN_SEED_LOOKAHEAD+1)*SLOTS_PER_EPOCH" ssz-size:"64"`
+	// Gloas/Heze-specific fields
 	Builders                      []*Builder                         `dynssz-max:"BUILDER_REGISTRY_LIMIT" ssz-max:"1099511627776"`
 	NextWithdrawalBuilderIndex    uint64
 	ExecutionPayloadAvailability  []byte                             `ssz-size:"1024"` // SLOTS_PER_HISTORICAL_ROOT / 8 = 8192 bits = 1024 bytes
@@ -130,26 +137,32 @@ type BeaconStateHeze struct {
 	BuilderPendingWithdrawals     []*BuilderPendingWithdrawal         `dynssz-max:"BUILDER_PENDING_WITHDRAWALS_LIMIT" ssz-max:"262144"`
 	LatestBlockHash               phase0.Root                        `ssz-size:"32"`
 	PayloadExpectedWithdrawals    []*capella.Withdrawal              `dynssz-max:"MAX_WITHDRAWALS_PER_PAYLOAD" ssz-max:"16"`
-	// Heze field - uses ExecutionPayloadBidHeze which has InclusionListBits
-	LatestExecutionPayloadBid     *ExecutionPayloadBidHeze
 }
 
 // Builder represents a builder in the builder registry.
+// Matches Lighthouse's Builder struct in consensus/types/src/builder/builder.rs
 type Builder struct {
-	Index              uint64
-	WithdrawalAddress  phase0.Hash32 `ssz-size:"20"` // 20-byte address
+	Pubkey            phase0.BLSPubKey `ssz-size:"48"` // 48-byte BLS public key
+	Version           uint8
+	ExecutionAddress  []byte `ssz-size:"20"` // 20-byte address
+	Balance           uint64
+	DepositEpoch      phase0.Epoch
+	WithdrawableEpoch phase0.Epoch
 }
 
 // BuilderPendingPayment represents a pending payment to a builder.
+// Matches Lighthouse's BuilderPendingPayment struct
 type BuilderPendingPayment struct {
-	Slot      phase0.Slot
-	Amount    phase0.Gwei
+	Weight     uint64
+	Withdrawal *BuilderPendingWithdrawal
 }
 
 // BuilderPendingWithdrawal represents a pending withdrawal from a builder.
+// Matches Lighthouse's BuilderPendingWithdrawal struct
 type BuilderPendingWithdrawal struct {
-	Index     uint64
-	Amount    phase0.Gwei
+	FeeRecipient  []byte `ssz-size:"20"` // 20-byte address
+	Amount        uint64
+	BuilderIndex  uint64
 }
 
 // String returns a string version of the structure.
