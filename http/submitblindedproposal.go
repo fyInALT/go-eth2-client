@@ -61,6 +61,10 @@ func (s *Service) SubmitBlindedProposal(ctx context.Context,
 		specJSON, err = json.Marshal(opts.Proposal.Electra)
 	case spec.DataVersionFulu:
 		specJSON, err = json.Marshal(opts.Proposal.Fulu)
+case spec.DataVersionGloas:
+		specJSON, err = json.Marshal(opts.Proposal.Gloas)
+case spec.DataVersionHeze:
+		specJSON, err = json.Marshal(opts.Proposal.Heze)
 	default:
 		err = errors.New("unknown proposal version")
 	}

@@ -31,6 +31,8 @@ type VersionedBlockRequest struct {
 	Deneb     *deneb.SignedBeaconBlock
 	Electra   *electra.SignedBeaconBlock
 	Fulu      *electra.SignedBeaconBlock
+	Gloas     *electra.SignedBeaconBlock
+	Heze      *electra.SignedBeaconBlock
 }
 
 // Slot returns the slot of the signed beacon block.
@@ -71,6 +73,20 @@ func (v *VersionedBlockRequest) Slot() (phase0.Slot, error) {
 		}
 
 		return v.Fulu.Message.Slot, nil
+case spec.DataVersionGloas:
+		if v.Gloas == nil ||
+			v.Gloas.Message == nil {
+			return 0, ErrDataMissing
+		}
+
+		return v.Gloas.Message.Slot, nil
+case spec.DataVersionHeze:
+		if v.Heze == nil ||
+			v.Heze.Message == nil {
+			return 0, ErrDataMissing
+		}
+
+		return v.Heze.Message.Slot, nil
 	default:
 		return 0, ErrUnsupportedVersion
 	}
@@ -124,6 +140,24 @@ func (v *VersionedBlockRequest) ExecutionBlockHash() (phase0.Hash32, error) {
 		}
 
 		return v.Fulu.Message.Body.ExecutionPayload.BlockHash, nil
+case spec.DataVersionGloas:
+		if v.Gloas == nil ||
+			v.Gloas.Message == nil ||
+			v.Gloas.Message.Body == nil ||
+			v.Gloas.Message.Body.ExecutionPayload == nil {
+			return phase0.Hash32{}, ErrDataMissing
+		}
+
+		return v.Gloas.Message.Body.ExecutionPayload.BlockHash, nil
+case spec.DataVersionHeze:
+		if v.Heze == nil ||
+			v.Heze.Message == nil ||
+			v.Heze.Message.Body == nil ||
+			v.Heze.Message.Body.ExecutionPayload == nil {
+			return phase0.Hash32{}, ErrDataMissing
+		}
+
+		return v.Heze.Message.Body.ExecutionPayload.BlockHash, nil
 	default:
 		return phase0.Hash32{}, ErrUnsupportedVersion
 	}
@@ -212,6 +246,38 @@ func (v *VersionedBlockRequest) Attestations() ([]spec.VersionedAttestation, err
 		}
 
 		return versionedAttestations, nil
+case spec.DataVersionGloas:
+		if v.Gloas == nil ||
+			v.Gloas.Message == nil ||
+			v.Gloas.Message.Body == nil {
+			return nil, ErrDataMissing
+		}
+
+		versionedAttestations := make([]spec.VersionedAttestation, len(v.Gloas.Message.Body.Attestations))
+		for i, attestation := range v.Gloas.Message.Body.Attestations {
+			versionedAttestations[i] = spec.VersionedAttestation{
+				Version: spec.DataVersionFulu,
+				Fulu:    attestation,
+			}
+		}
+
+		return versionedAttestations, nil
+case spec.DataVersionHeze:
+		if v.Heze == nil ||
+			v.Heze.Message == nil ||
+			v.Heze.Message.Body == nil {
+			return nil, ErrDataMissing
+		}
+
+		versionedAttestations := make([]spec.VersionedAttestation, len(v.Heze.Message.Body.Attestations))
+		for i, attestation := range v.Heze.Message.Body.Attestations {
+			versionedAttestations[i] = spec.VersionedAttestation{
+				Version: spec.DataVersionFulu,
+				Fulu:    attestation,
+			}
+		}
+
+		return versionedAttestations, nil
 	default:
 		return nil, ErrUnsupportedVersion
 	}
@@ -255,6 +321,20 @@ func (v *VersionedBlockRequest) Root() (phase0.Root, error) {
 		}
 
 		return v.Fulu.Message.HashTreeRoot()
+case spec.DataVersionGloas:
+		if v.Gloas == nil ||
+			v.Gloas.Message == nil {
+			return phase0.Root{}, ErrDataMissing
+		}
+
+		return v.Gloas.Message.HashTreeRoot()
+case spec.DataVersionHeze:
+		if v.Heze == nil ||
+			v.Heze.Message == nil {
+			return phase0.Root{}, ErrDataMissing
+		}
+
+		return v.Heze.Message.HashTreeRoot()
 	default:
 		return phase0.Root{}, ErrUnsupportedVersion
 	}
@@ -303,6 +383,22 @@ func (v *VersionedBlockRequest) BodyRoot() (phase0.Root, error) {
 		}
 
 		return v.Fulu.Message.Body.HashTreeRoot()
+case spec.DataVersionGloas:
+		if v.Gloas == nil ||
+			v.Gloas.Message == nil ||
+			v.Gloas.Message.Body == nil {
+			return phase0.Root{}, ErrDataMissing
+		}
+
+		return v.Gloas.Message.Body.HashTreeRoot()
+case spec.DataVersionHeze:
+		if v.Heze == nil ||
+			v.Heze.Message == nil ||
+			v.Heze.Message.Body == nil {
+			return phase0.Root{}, ErrDataMissing
+		}
+
+		return v.Heze.Message.Body.HashTreeRoot()
 	default:
 		return phase0.Root{}, ErrUnsupportedVersion
 	}
@@ -346,6 +442,20 @@ func (v *VersionedBlockRequest) ParentRoot() (phase0.Root, error) {
 		}
 
 		return v.Fulu.Message.ParentRoot, nil
+case spec.DataVersionGloas:
+		if v.Gloas == nil ||
+			v.Gloas.Message == nil {
+			return phase0.Root{}, ErrDataMissing
+		}
+
+		return v.Gloas.Message.ParentRoot, nil
+case spec.DataVersionHeze:
+		if v.Heze == nil ||
+			v.Heze.Message == nil {
+			return phase0.Root{}, ErrDataMissing
+		}
+
+		return v.Heze.Message.ParentRoot, nil
 	default:
 		return phase0.Root{}, ErrUnsupportedVersion
 	}
@@ -389,6 +499,20 @@ func (v *VersionedBlockRequest) StateRoot() (phase0.Root, error) {
 		}
 
 		return v.Fulu.Message.StateRoot, nil
+case spec.DataVersionGloas:
+		if v.Gloas == nil ||
+			v.Gloas.Message == nil {
+			return phase0.Root{}, ErrDataMissing
+		}
+
+		return v.Gloas.Message.StateRoot, nil
+case spec.DataVersionHeze:
+		if v.Heze == nil ||
+			v.Heze.Message == nil {
+			return phase0.Root{}, ErrDataMissing
+		}
+
+		return v.Heze.Message.StateRoot, nil
 	default:
 		return phase0.Root{}, ErrUnsupportedVersion
 	}
@@ -477,6 +601,38 @@ func (v *VersionedBlockRequest) AttesterSlashings() ([]spec.VersionedAttesterSla
 		}
 
 		return versionedAttesterSlashings, nil
+case spec.DataVersionGloas:
+		if v.Gloas == nil ||
+			v.Gloas.Message == nil ||
+			v.Gloas.Message.Body == nil {
+			return nil, ErrDataMissing
+		}
+
+		versionedAttesterSlashings := make([]spec.VersionedAttesterSlashing, len(v.Gloas.Message.Body.AttesterSlashings))
+		for i, attesterSlashing := range v.Gloas.Message.Body.AttesterSlashings {
+			versionedAttesterSlashings[i] = spec.VersionedAttesterSlashing{
+				Version: spec.DataVersionFulu,
+				Fulu:    attesterSlashing,
+			}
+		}
+
+		return versionedAttesterSlashings, nil
+case spec.DataVersionHeze:
+		if v.Heze == nil ||
+			v.Heze.Message == nil ||
+			v.Heze.Message.Body == nil {
+			return nil, ErrDataMissing
+		}
+
+		versionedAttesterSlashings := make([]spec.VersionedAttesterSlashing, len(v.Heze.Message.Body.AttesterSlashings))
+		for i, attesterSlashing := range v.Heze.Message.Body.AttesterSlashings {
+			versionedAttesterSlashings[i] = spec.VersionedAttesterSlashing{
+				Version: spec.DataVersionFulu,
+				Fulu:    attesterSlashing,
+			}
+		}
+
+		return versionedAttesterSlashings, nil
 	default:
 		return nil, ErrUnsupportedVersion
 	}
@@ -525,6 +681,22 @@ func (v *VersionedBlockRequest) ProposerSlashings() ([]*phase0.ProposerSlashing,
 		}
 
 		return v.Fulu.Message.Body.ProposerSlashings, nil
+case spec.DataVersionGloas:
+		if v.Gloas == nil ||
+			v.Gloas.Message == nil ||
+			v.Gloas.Message.Body == nil {
+			return nil, ErrDataMissing
+		}
+
+		return v.Gloas.Message.Body.ProposerSlashings, nil
+case spec.DataVersionHeze:
+		if v.Heze == nil ||
+			v.Heze.Message == nil ||
+			v.Heze.Message.Body == nil {
+			return nil, ErrDataMissing
+		}
+
+		return v.Heze.Message.Body.ProposerSlashings, nil
 	default:
 		return nil, ErrUnsupportedVersion
 	}
@@ -573,6 +745,22 @@ func (v *VersionedBlockRequest) SyncAggregate() (*altair.SyncAggregate, error) {
 		}
 
 		return v.Fulu.Message.Body.SyncAggregate, nil
+case spec.DataVersionGloas:
+		if v.Gloas == nil ||
+			v.Gloas.Message == nil ||
+			v.Gloas.Message.Body == nil {
+			return nil, ErrDataMissing
+		}
+
+		return v.Gloas.Message.Body.SyncAggregate, nil
+case spec.DataVersionHeze:
+		if v.Heze == nil ||
+			v.Heze.Message == nil ||
+			v.Heze.Message.Body == nil {
+			return nil, ErrDataMissing
+		}
+
+		return v.Heze.Message.Body.SyncAggregate, nil
 	default:
 		return nil, ErrUnsupportedVersion
 	}
@@ -611,6 +799,18 @@ func (v *VersionedBlockRequest) String() string {
 		}
 
 		return v.Fulu.String()
+case spec.DataVersionGloas:
+		if v.Gloas == nil {
+			return ""
+		}
+
+		return v.Gloas.String()
+case spec.DataVersionHeze:
+		if v.Heze == nil {
+			return ""
+		}
+
+		return v.Heze.String()
 	default:
 		return "unsupported version"
 	}

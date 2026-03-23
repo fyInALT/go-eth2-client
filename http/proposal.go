@@ -259,6 +259,38 @@ func (s *Service) beaconBlockProposalFromSSZ(ctx context.Context,
 				err = response.Data.Fulu.UnmarshalSSZ(res.body)
 			}
 		}
+case spec.DataVersionGloas:
+		if response.Data.Blinded {
+			response.Data.GloasBlinded = &apiv1electra.BlindedBeaconBlock{}
+			if s.customSpecSupport {
+				err = dynSSZ.UnmarshalSSZ(response.Data.GloasBlinded, res.body)
+			} else {
+				err = response.Data.GloasBlinded.UnmarshalSSZ(res.body)
+			}
+		} else {
+			response.Data.Gloas = &apiv1fulu.BlockContents{}
+			if s.customSpecSupport {
+				err = dynSSZ.UnmarshalSSZ(response.Data.Gloas, res.body)
+			} else {
+				err = response.Data.Gloas.UnmarshalSSZ(res.body)
+			}
+		}
+case spec.DataVersionHeze:
+		if response.Data.Blinded {
+			response.Data.HezeBlinded = &apiv1electra.BlindedBeaconBlock{}
+			if s.customSpecSupport {
+				err = dynSSZ.UnmarshalSSZ(response.Data.HezeBlinded, res.body)
+			} else {
+				err = response.Data.HezeBlinded.UnmarshalSSZ(res.body)
+			}
+		} else {
+			response.Data.Heze = &apiv1fulu.BlockContents{}
+			if s.customSpecSupport {
+				err = dynSSZ.UnmarshalSSZ(response.Data.Heze, res.body)
+			} else {
+				err = response.Data.Heze.UnmarshalSSZ(res.body)
+			}
+		}
 	default:
 		return nil, fmt.Errorf("unhandled block proposal version %s", res.consensusVersion)
 	}
@@ -356,6 +388,30 @@ func (s *Service) beaconBlockProposalFromJSON(res *httpResponse) (*api.Response[
 			)
 		} else {
 			response.Data.Fulu, response.Metadata, err = decodeJSONResponse(
+				bytes.NewReader(res.body),
+				&apiv1fulu.BlockContents{},
+			)
+		}
+case spec.DataVersionGloas:
+		if response.Data.Blinded {
+			response.Data.GloasBlinded, response.Metadata, err = decodeJSONResponse(
+				bytes.NewReader(res.body),
+				&apiv1electra.BlindedBeaconBlock{},
+			)
+		} else {
+			response.Data.Gloas, response.Metadata, err = decodeJSONResponse(
+				bytes.NewReader(res.body),
+				&apiv1fulu.BlockContents{},
+			)
+		}
+case spec.DataVersionHeze:
+		if response.Data.Blinded {
+			response.Data.HezeBlinded, response.Metadata, err = decodeJSONResponse(
+				bytes.NewReader(res.body),
+				&apiv1electra.BlindedBeaconBlock{},
+			)
+		} else {
+			response.Data.Heze, response.Metadata, err = decodeJSONResponse(
 				bytes.NewReader(res.body),
 				&apiv1fulu.BlockContents{},
 			)

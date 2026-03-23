@@ -47,6 +47,10 @@ type VersionedProposal struct {
 	ElectraBlinded   *apiv1electra.BlindedBeaconBlock
 	Fulu             *apiv1fulu.BlockContents
 	FuluBlinded      *apiv1electra.BlindedBeaconBlock
+	Gloas            *apiv1fulu.BlockContents
+	GloasBlinded     *apiv1electra.BlindedBeaconBlock
+	Heze             *apiv1fulu.BlockContents
+	HezeBlinded      *apiv1electra.BlindedBeaconBlock
 }
 
 // IsEmpty returns true if there is no proposal.
@@ -106,6 +110,18 @@ func (v *VersionedProposal) BodyRoot() (phase0.Root, error) {
 		}
 
 		return v.Fulu.Block.Body.HashTreeRoot()
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.Body.HashTreeRoot()
+		}
+
+		return v.Gloas.Block.Body.HashTreeRoot()
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.Body.HashTreeRoot()
+		}
+
+		return v.Heze.Block.Body.HashTreeRoot()
 	default:
 		return phase0.Root{}, ErrUnsupportedVersion
 	}
@@ -152,6 +168,18 @@ func (v *VersionedProposal) ParentRoot() (phase0.Root, error) {
 		}
 
 		return v.Fulu.Block.ParentRoot, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.ParentRoot, nil
+		}
+
+		return v.Gloas.Block.ParentRoot, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.ParentRoot, nil
+		}
+
+		return v.Heze.Block.ParentRoot, nil
 	default:
 		return phase0.Root{}, ErrUnsupportedVersion
 	}
@@ -198,6 +226,18 @@ func (v *VersionedProposal) ProposerIndex() (phase0.ValidatorIndex, error) {
 		}
 
 		return v.Fulu.Block.ProposerIndex, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.ProposerIndex, nil
+		}
+
+		return v.Gloas.Block.ProposerIndex, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.ProposerIndex, nil
+		}
+
+		return v.Heze.Block.ProposerIndex, nil
 	default:
 		return 0, ErrUnsupportedVersion
 	}
@@ -244,6 +284,18 @@ func (v *VersionedProposal) Root() (phase0.Root, error) {
 		}
 
 		return v.Fulu.Block.HashTreeRoot()
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.HashTreeRoot()
+		}
+
+		return v.Gloas.Block.HashTreeRoot()
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.HashTreeRoot()
+		}
+
+		return v.Heze.Block.HashTreeRoot()
 	default:
 		return phase0.Root{}, ErrUnsupportedVersion
 	}
@@ -290,6 +342,18 @@ func (v *VersionedProposal) Slot() (phase0.Slot, error) {
 		}
 
 		return v.Fulu.Block.Slot, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.Slot, nil
+		}
+
+		return v.Gloas.Block.Slot, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.Slot, nil
+		}
+
+		return v.Heze.Block.Slot, nil
 	default:
 		return 0, ErrUnsupportedVersion
 	}
@@ -336,6 +400,18 @@ func (v *VersionedProposal) StateRoot() (phase0.Root, error) {
 		}
 
 		return v.Fulu.Block.StateRoot, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.StateRoot, nil
+		}
+
+		return v.Gloas.Block.StateRoot, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.StateRoot, nil
+		}
+
+		return v.Heze.Block.StateRoot, nil
 	default:
 		return phase0.Root{}, ErrUnsupportedVersion
 	}
@@ -478,6 +554,50 @@ func (v *VersionedProposal) Attestations() ([]spec.VersionedAttestation, error) 
 		}
 
 		return versionedAttestations, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			versionedAttestations := make([]spec.VersionedAttestation, len(v.GloasBlinded.Body.Attestations))
+			for i, attestation := range v.GloasBlinded.Body.Attestations {
+				versionedAttestations[i] = spec.VersionedAttestation{
+					Version: spec.DataVersionFulu,
+					Fulu:    attestation,
+				}
+			}
+
+			return versionedAttestations, nil
+		}
+
+		versionedAttestations := make([]spec.VersionedAttestation, len(v.Gloas.Block.Body.Attestations))
+		for i, attestation := range v.Gloas.Block.Body.Attestations {
+			versionedAttestations[i] = spec.VersionedAttestation{
+				Version: spec.DataVersionFulu,
+				Fulu:    attestation,
+			}
+		}
+
+		return versionedAttestations, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			versionedAttestations := make([]spec.VersionedAttestation, len(v.HezeBlinded.Body.Attestations))
+			for i, attestation := range v.HezeBlinded.Body.Attestations {
+				versionedAttestations[i] = spec.VersionedAttestation{
+					Version: spec.DataVersionFulu,
+					Fulu:    attestation,
+				}
+			}
+
+			return versionedAttestations, nil
+		}
+
+		versionedAttestations := make([]spec.VersionedAttestation, len(v.Heze.Block.Body.Attestations))
+		for i, attestation := range v.Heze.Block.Body.Attestations {
+			versionedAttestations[i] = spec.VersionedAttestation{
+				Version: spec.DataVersionFulu,
+				Fulu:    attestation,
+			}
+		}
+
+		return versionedAttestations, nil
 	default:
 		return nil, ErrUnsupportedVersion
 	}
@@ -524,6 +644,18 @@ func (v *VersionedProposal) Graffiti() ([32]byte, error) {
 		}
 
 		return v.Fulu.Block.Body.Graffiti, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.Body.Graffiti, nil
+		}
+
+		return v.Gloas.Block.Body.Graffiti, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.Body.Graffiti, nil
+		}
+
+		return v.Heze.Block.Body.Graffiti, nil
 	default:
 		return [32]byte{}, ErrUnsupportedVersion
 	}
@@ -570,6 +702,18 @@ func (v *VersionedProposal) RandaoReveal() (phase0.BLSSignature, error) {
 		}
 
 		return v.Fulu.Block.Body.RANDAOReveal, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.Body.RANDAOReveal, nil
+		}
+
+		return v.Gloas.Block.Body.RANDAOReveal, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.Body.RANDAOReveal, nil
+		}
+
+		return v.Heze.Block.Body.RANDAOReveal, nil
 	default:
 		return phase0.BLSSignature{}, ErrUnsupportedVersion
 	}
@@ -612,6 +756,18 @@ func (v *VersionedProposal) Transactions() ([]bellatrix.Transaction, error) {
 		}
 
 		return v.Fulu.Block.Body.ExecutionPayload.Transactions, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return nil, ErrDataMissing
+		}
+
+		return v.Gloas.Block.Body.ExecutionPayload.Transactions, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return nil, ErrDataMissing
+		}
+
+		return v.Heze.Block.Body.ExecutionPayload.Transactions, nil
 	default:
 		return nil, ErrUnsupportedVersion
 	}
@@ -654,6 +810,18 @@ func (v *VersionedProposal) FeeRecipient() (bellatrix.ExecutionAddress, error) {
 		}
 
 		return v.Fulu.Block.Body.ExecutionPayload.FeeRecipient, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.Body.ExecutionPayloadHeader.FeeRecipient, nil
+		}
+
+		return v.Gloas.Block.Body.ExecutionPayload.FeeRecipient, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.Body.ExecutionPayloadHeader.FeeRecipient, nil
+		}
+
+		return v.Heze.Block.Body.ExecutionPayload.FeeRecipient, nil
 	default:
 		return bellatrix.ExecutionAddress{}, ErrUnsupportedVersion
 	}
@@ -696,6 +864,18 @@ func (v *VersionedProposal) Timestamp() (uint64, error) {
 		}
 
 		return v.Fulu.Block.Body.ExecutionPayload.Timestamp, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.Body.ExecutionPayloadHeader.Timestamp, nil
+		}
+
+		return v.Gloas.Block.Body.ExecutionPayload.Timestamp, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.Body.ExecutionPayloadHeader.Timestamp, nil
+		}
+
+		return v.Heze.Block.Body.ExecutionPayload.Timestamp, nil
 	default:
 		return 0, ErrUnsupportedVersion
 	}
@@ -738,6 +918,18 @@ func (v *VersionedProposal) GasLimit() (uint64, error) {
 		}
 
 		return v.Fulu.Block.Body.ExecutionPayload.GasLimit, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.Body.ExecutionPayloadHeader.GasLimit, nil
+		}
+
+		return v.Gloas.Block.Body.ExecutionPayload.GasLimit, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.Body.ExecutionPayloadHeader.GasLimit, nil
+		}
+
+		return v.Heze.Block.Body.ExecutionPayload.GasLimit, nil
 	default:
 		return 0, ErrUnsupportedVersion
 	}
@@ -768,6 +960,18 @@ func (v *VersionedProposal) Blobs() ([]deneb.Blob, error) {
 		}
 
 		return v.Fulu.Blobs, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return nil, ErrDataMissing
+		}
+
+		return v.Gloas.Blobs, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return nil, ErrDataMissing
+		}
+
+		return v.Heze.Blobs, nil
 	default:
 		return nil, ErrUnsupportedVersion
 	}
@@ -798,6 +1002,18 @@ func (v *VersionedProposal) KZGProofs() ([]deneb.KZGProof, error) {
 		}
 
 		return v.Fulu.KZGProofs, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return nil, ErrDataMissing
+		}
+
+		return v.Gloas.KZGProofs, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return nil, ErrDataMissing
+		}
+
+		return v.Heze.KZGProofs, nil
 	default:
 		return nil, ErrUnsupportedVersion
 	}
@@ -862,6 +1078,18 @@ func (v *VersionedProposal) String() string {
 		}
 
 		return v.Fulu.String()
+case spec.DataVersionGloas:
+		if v.Gloas == nil {
+			return ""
+		}
+
+		return v.Gloas.String()
+case spec.DataVersionHeze:
+		if v.Heze == nil {
+			return ""
+		}
+
+		return v.Heze.String()
 	default:
 		return "unknown version"
 	}

@@ -157,6 +157,16 @@ func (*Service) blindedProposalFromSSZ(res *httpResponse) (*api.Response[*api.Ve
 		if err := response.Data.Fulu.UnmarshalSSZ(res.body); err != nil {
 			return nil, errors.Join(errors.New("failed to decode fulu blinded beacon block proposal"), err)
 		}
+case spec.DataVersionGloas:
+		response.Data.Gloas = &apiv1electra.BlindedBeaconBlock{}
+		if err := response.Data.Gloas.UnmarshalSSZ(res.body); err != nil {
+			return nil, errors.Join(errors.New("failed to decode fulu blinded beacon block proposal"), err)
+		}
+case spec.DataVersionHeze:
+		response.Data.Heze = &apiv1electra.BlindedBeaconBlock{}
+		if err := response.Data.Heze.UnmarshalSSZ(res.body); err != nil {
+			return nil, errors.Join(errors.New("failed to decode fulu blinded beacon block proposal"), err)
+		}
 	default:
 		return nil, fmt.Errorf("unhandled block proposal version %s", res.consensusVersion)
 	}
@@ -196,6 +206,16 @@ func (*Service) blindedProposalFromJSON(res *httpResponse) (*api.Response[*api.V
 		)
 	case spec.DataVersionFulu:
 		response.Data.Fulu, response.Metadata, err = decodeJSONResponse(
+			bytes.NewReader(res.body),
+			&apiv1electra.BlindedBeaconBlock{},
+		)
+case spec.DataVersionGloas:
+		response.Data.Gloas, response.Metadata, err = decodeJSONResponse(
+			bytes.NewReader(res.body),
+			&apiv1electra.BlindedBeaconBlock{},
+		)
+case spec.DataVersionHeze:
+		response.Data.Heze, response.Metadata, err = decodeJSONResponse(
 			bytes.NewReader(res.body),
 			&apiv1electra.BlindedBeaconBlock{},
 		)

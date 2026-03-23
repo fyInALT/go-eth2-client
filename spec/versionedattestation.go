@@ -33,6 +33,8 @@ type VersionedAttestation struct {
 	Deneb          *phase0.Attestation
 	Electra        *electra.Attestation
 	Fulu           *electra.Attestation
+	Gloas          *electra.Attestation
+	Heze           *electra.Attestation
 }
 
 // IsEmpty returns true if there is no block.
@@ -86,6 +88,18 @@ func (v *VersionedAttestation) AggregationBits() (bitfield.Bitlist, error) {
 		}
 
 		return v.Fulu.AggregationBits, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return nil, errors.New("no Fulu attestation")
+		}
+
+		return v.Gloas.AggregationBits, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no Fulu attestation")
+		}
+
+		return v.Heze.AggregationBits, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -136,6 +150,18 @@ func (v *VersionedAttestation) Data() (*phase0.AttestationData, error) {
 		}
 
 		return v.Fulu.Data, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return nil, errors.New("no Fulu attestation")
+		}
+
+		return v.Gloas.Data, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no Fulu attestation")
+		}
+
+		return v.Heze.Data, nil
 	default:
 		return nil, fmt.Errorf("unknown version: %d", v.Version)
 	}
@@ -158,6 +184,18 @@ func (v *VersionedAttestation) CommitteeBits() (bitfield.Bitvector64, error) {
 		}
 
 		return v.Fulu.CommitteeBits, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return nil, errors.New("no Fulu attestation")
+		}
+
+		return v.Gloas.CommitteeBits, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no Fulu attestation")
+		}
+
+		return v.Heze.CommitteeBits, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -208,6 +246,18 @@ func (v *VersionedAttestation) CommitteeIndex() (phase0.CommitteeIndex, error) {
 		}
 
 		return v.Fulu.CommitteeIndex()
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return 0, errors.New("no Fulu attestation")
+		}
+
+		return v.Gloas.CommitteeIndex()
+case DataVersionHeze:
+		if v.Heze == nil {
+			return 0, errors.New("no Fulu attestation")
+		}
+
+		return v.Heze.CommitteeIndex()
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -257,6 +307,18 @@ func (v *VersionedAttestation) HashTreeRoot() ([32]byte, error) {
 		}
 
 		return v.Fulu.HashTreeRoot()
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return [32]byte{}, errors.New("no Fulu attestation")
+		}
+
+		return v.Gloas.HashTreeRoot()
+case DataVersionHeze:
+		if v.Heze == nil {
+			return [32]byte{}, errors.New("no Fulu attestation")
+		}
+
+		return v.Heze.HashTreeRoot()
 	default:
 		return [32]byte{}, errors.New("unknown version")
 	}
@@ -307,6 +369,18 @@ func (v *VersionedAttestation) Signature() (phase0.BLSSignature, error) {
 		}
 
 		return v.Fulu.Signature, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return phase0.BLSSignature{}, errors.New("no Fulu attestation")
+		}
+
+		return v.Gloas.Signature, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return phase0.BLSSignature{}, errors.New("no Fulu attestation")
+		}
+
+		return v.Heze.Signature, nil
 	default:
 		return phase0.BLSSignature{}, errors.New("unknown version")
 	}
@@ -357,6 +431,18 @@ func (v *VersionedAttestation) String() string {
 		}
 
 		return v.Fulu.String()
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return ""
+		}
+
+		return v.Gloas.String()
+case DataVersionHeze:
+		if v.Heze == nil {
+			return ""
+		}
+
+		return v.Heze.String()
 	default:
 		return "unknown version"
 	}

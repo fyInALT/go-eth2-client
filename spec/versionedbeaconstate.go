@@ -37,6 +37,8 @@ type VersionedBeaconState struct {
 	Deneb     *deneb.BeaconState
 	Electra   *electra.BeaconState
 	Fulu      *fulu.BeaconState
+	Gloas     *fulu.BeaconState
+	Heze      *fulu.BeaconState
 }
 
 // IsEmpty returns true if there is no block.
@@ -90,6 +92,18 @@ func (v *VersionedBeaconState) Slot() (phase0.Slot, error) {
 		}
 
 		return v.Fulu.Slot, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.Slot, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Heze.Slot, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -124,6 +138,18 @@ func (v *VersionedBeaconState) NextWithdrawalValidatorIndex() (phase0.ValidatorI
 		}
 
 		return v.Fulu.NextWithdrawalValidatorIndex, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.NextWithdrawalValidatorIndex, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Heze.NextWithdrawalValidatorIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -174,6 +200,18 @@ func (v *VersionedBeaconState) Validators() ([]*phase0.Validator, error) {
 		}
 
 		return v.Fulu.Validators, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return nil, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.Validators, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no Fulu state")
+		}
+
+		return v.Heze.Validators, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -224,6 +262,18 @@ func (v *VersionedBeaconState) ValidatorBalances() ([]phase0.Gwei, error) {
 		}
 
 		return v.Fulu.Balances, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return nil, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.Balances, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no Fulu state")
+		}
+
+		return v.Heze.Balances, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -246,6 +296,18 @@ func (v *VersionedBeaconState) DepositRequestsStartIndex() (uint64, error) {
 		}
 
 		return v.Fulu.DepositRequestsStartIndex, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.DepositRequestsStartIndex, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Heze.DepositRequestsStartIndex, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -268,6 +330,18 @@ func (v *VersionedBeaconState) DepositBalanceToConsume() (phase0.Gwei, error) {
 		}
 
 		return v.Fulu.DepositBalanceToConsume, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.DepositBalanceToConsume, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Heze.DepositBalanceToConsume, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -290,6 +364,18 @@ func (v *VersionedBeaconState) ExitBalanceToConsume() (phase0.Gwei, error) {
 		}
 
 		return v.Fulu.ExitBalanceToConsume, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.ExitBalanceToConsume, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Heze.ExitBalanceToConsume, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -312,6 +398,18 @@ func (v *VersionedBeaconState) EarliestExitEpoch() (phase0.Epoch, error) {
 		}
 
 		return v.Fulu.EarliestExitEpoch, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.EarliestExitEpoch, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Heze.EarliestExitEpoch, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -334,6 +432,18 @@ func (v *VersionedBeaconState) ConsolidationBalanceToConsume() (phase0.Gwei, err
 		}
 
 		return v.Fulu.ConsolidationBalanceToConsume, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.ConsolidationBalanceToConsume, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Heze.ConsolidationBalanceToConsume, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -356,6 +466,18 @@ func (v *VersionedBeaconState) EarliestConsolidationEpoch() (phase0.Epoch, error
 		}
 
 		return v.Fulu.EarliestConsolidationEpoch, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.EarliestConsolidationEpoch, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return v.Heze.EarliestConsolidationEpoch, nil
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -378,6 +500,18 @@ func (v *VersionedBeaconState) PendingDeposits() ([]*electra.PendingDeposit, err
 		}
 
 		return v.Fulu.PendingDeposits, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return nil, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.PendingDeposits, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no Fulu state")
+		}
+
+		return v.Heze.PendingDeposits, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -400,6 +534,18 @@ func (v *VersionedBeaconState) PendingPartialWithdrawals() ([]*electra.PendingPa
 		}
 
 		return v.Fulu.PendingPartialWithdrawals, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return nil, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.PendingPartialWithdrawals, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no Fulu state")
+		}
+
+		return v.Heze.PendingPartialWithdrawals, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -422,6 +568,18 @@ func (v *VersionedBeaconState) PendingConsolidations() ([]*electra.PendingConsol
 		}
 
 		return v.Fulu.PendingConsolidations, nil
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return nil, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.PendingConsolidations, nil
+case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no Fulu state")
+		}
+
+		return v.Heze.PendingConsolidations, nil
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -514,6 +672,18 @@ func (v *VersionedBeaconState) GetTree() (*ssz.Node, error) {
 		}
 
 		return v.Fulu.GetTree()
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return nil, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.GetTree()
+case DataVersionHeze:
+		if v.Heze == nil {
+			return nil, errors.New("no Fulu state")
+		}
+
+		return v.Heze.GetTree()
 	default:
 		return nil, errors.New("unknown version")
 	}
@@ -564,6 +734,18 @@ func (v *VersionedBeaconState) HashTreeRoot() (phase0.Hash32, error) {
 		}
 
 		return v.Fulu.HashTreeRoot()
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return phase0.Hash32{}, errors.New("no Fulu state")
+		}
+
+		return v.Gloas.HashTreeRoot()
+case DataVersionHeze:
+		if v.Heze == nil {
+			return phase0.Hash32{}, errors.New("no Fulu state")
+		}
+
+		return v.Heze.HashTreeRoot()
 	default:
 		return phase0.Hash32{}, errors.New("unknown version")
 	}
@@ -616,6 +798,18 @@ func (v *VersionedBeaconState) FieldIndex(name string) (int, error) {
 		}
 
 		return proofutil.FieldIndex(v.Fulu, name)
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return proofutil.FieldIndex(v.Gloas, name)
+case DataVersionHeze:
+		if v.Heze == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return proofutil.FieldIndex(v.Heze, name)
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -669,6 +863,18 @@ func (v *VersionedBeaconState) FieldGeneralizedIndex(name string) (int, error) {
 		}
 
 		return proofutil.FieldGeneralizedIndex(v.Fulu, name)
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return proofutil.FieldGeneralizedIndex(v.Gloas, name)
+case DataVersionHeze:
+		if v.Heze == nil {
+			return 0, errors.New("no Fulu state")
+		}
+
+		return proofutil.FieldGeneralizedIndex(v.Heze, name)
 	default:
 		return 0, errors.New("unknown version")
 	}
@@ -828,6 +1034,18 @@ func (v *VersionedBeaconState) String() string {
 		}
 
 		return v.Fulu.String()
+case DataVersionGloas:
+		if v.Gloas == nil {
+			return ""
+		}
+
+		return v.Gloas.String()
+case DataVersionHeze:
+		if v.Heze == nil {
+			return ""
+		}
+
+		return v.Heze.String()
 	default:
 		return "unknown version"
 	}

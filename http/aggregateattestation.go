@@ -173,6 +173,26 @@ func decodeAggregateAttestation(httpResponse *httpResponse) (*spec.VersionedAtte
 		}
 
 		return data, metadata, nil
+case spec.DataVersionGloas:
+		fuluData, fuluMetadata, decodeErr := decodeJSONResponse(bytes.NewReader(httpResponse.body), &electra.Attestation{})
+		metadata = fuluMetadata
+		data.Gloas = fuluData
+
+		if decodeErr != nil {
+			return &spec.VersionedAttestation{}, nil, decodeErr
+		}
+
+		return data, metadata, nil
+case spec.DataVersionHeze:
+		fuluData, fuluMetadata, decodeErr := decodeJSONResponse(bytes.NewReader(httpResponse.body), &electra.Attestation{})
+		metadata = fuluMetadata
+		data.Heze = fuluData
+
+		if decodeErr != nil {
+			return &spec.VersionedAttestation{}, nil, decodeErr
+		}
+
+		return data, metadata, nil
 	default:
 		return &spec.VersionedAttestation{}, nil, errors.New("unknown consensus version")
 	}

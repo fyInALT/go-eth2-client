@@ -47,6 +47,10 @@ type VersionedSignedProposal struct {
 	ElectraBlinded   *apiv1electra.SignedBlindedBeaconBlock
 	Fulu             *apiv1fulu.SignedBlockContents
 	FuluBlinded      *apiv1electra.SignedBlindedBeaconBlock
+	Gloas            *apiv1fulu.SignedBlockContents
+	GloasBlinded     *apiv1electra.SignedBlindedBeaconBlock
+	Heze             *apiv1fulu.SignedBlockContents
+	HezeBlinded      *apiv1electra.SignedBlindedBeaconBlock
 }
 
 // AssertPresent throws an error if the expected proposal
@@ -101,6 +105,22 @@ func (v *VersionedSignedProposal) AssertPresent() error {
 		if v.FuluBlinded == nil && v.Blinded {
 			return errors.New("blinded fulu proposal not present")
 		}
+case spec.DataVersionGloas:
+		if v.Gloas == nil && !v.Blinded {
+			return errors.New("fulu proposal not present")
+		}
+
+		if v.GloasBlinded == nil && v.Blinded {
+			return errors.New("blinded fulu proposal not present")
+		}
+case spec.DataVersionHeze:
+		if v.Heze == nil && !v.Blinded {
+			return errors.New("fulu proposal not present")
+		}
+
+		if v.HezeBlinded == nil && v.Blinded {
+			return errors.New("blinded fulu proposal not present")
+		}
 	default:
 		return errors.New("unsupported version")
 	}
@@ -150,6 +170,18 @@ func (v *VersionedSignedProposal) Slot() (phase0.Slot, error) {
 		}
 
 		return v.Fulu.SignedBlock.Message.Slot, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.Message.Slot, nil
+		}
+
+		return v.Gloas.SignedBlock.Message.Slot, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.Message.Slot, nil
+		}
+
+		return v.Heze.SignedBlock.Message.Slot, nil
 	default:
 		return 0, ErrUnsupportedVersion
 	}
@@ -196,6 +228,18 @@ func (v *VersionedSignedProposal) ProposerIndex() (phase0.ValidatorIndex, error)
 		}
 
 		return v.Fulu.SignedBlock.Message.ProposerIndex, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.Message.ProposerIndex, nil
+		}
+
+		return v.Gloas.SignedBlock.Message.ProposerIndex, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.Message.ProposerIndex, nil
+		}
+
+		return v.Heze.SignedBlock.Message.ProposerIndex, nil
 	default:
 		return 0, ErrUnsupportedVersion
 	}
@@ -238,6 +282,18 @@ func (v *VersionedSignedProposal) ExecutionBlockHash() (phase0.Hash32, error) {
 		}
 
 		return v.Fulu.SignedBlock.Message.Body.ExecutionPayload.BlockHash, nil
+case spec.DataVersionGloas:
+		if v.Blinded {
+			return v.GloasBlinded.Message.Body.ExecutionPayloadHeader.BlockHash, nil
+		}
+
+		return v.Gloas.SignedBlock.Message.Body.ExecutionPayload.BlockHash, nil
+case spec.DataVersionHeze:
+		if v.Blinded {
+			return v.HezeBlinded.Message.Body.ExecutionPayloadHeader.BlockHash, nil
+		}
+
+		return v.Heze.SignedBlock.Message.Body.ExecutionPayload.BlockHash, nil
 	default:
 		return phase0.Hash32{}, ErrUnsupportedVersion
 	}
@@ -328,6 +384,34 @@ func (v *VersionedSignedProposal) String() string {
 		}
 
 		return v.Fulu.String()
+case spec.DataVersionGloas:
+		if v.Blinded {
+			if v.GloasBlinded == nil {
+				return ""
+			}
+
+			return v.GloasBlinded.String()
+		}
+
+		if v.Gloas == nil {
+			return ""
+		}
+
+		return v.Gloas.String()
+case spec.DataVersionHeze:
+		if v.Blinded {
+			if v.HezeBlinded == nil {
+				return ""
+			}
+
+			return v.HezeBlinded.String()
+		}
+
+		if v.Heze == nil {
+			return ""
+		}
+
+		return v.Heze.String()
 	default:
 		return "unsupported version"
 	}
@@ -399,6 +483,32 @@ func (v *VersionedSignedProposal) assertMessagePresent() error {
 			if v.Fulu == nil ||
 				v.Fulu.SignedBlock == nil ||
 				v.Fulu.SignedBlock.Message == nil {
+				return ErrDataMissing
+			}
+		}
+case spec.DataVersionGloas:
+		if v.Blinded {
+			if v.GloasBlinded == nil ||
+				v.GloasBlinded.Message == nil {
+				return ErrDataMissing
+			}
+		} else {
+			if v.Gloas == nil ||
+				v.Gloas.SignedBlock == nil ||
+				v.Gloas.SignedBlock.Message == nil {
+				return ErrDataMissing
+			}
+		}
+case spec.DataVersionHeze:
+		if v.Blinded {
+			if v.HezeBlinded == nil ||
+				v.HezeBlinded.Message == nil {
+				return ErrDataMissing
+			}
+		} else {
+			if v.Heze == nil ||
+				v.Heze.SignedBlock == nil ||
+				v.Heze.SignedBlock.Message == nil {
 				return ErrDataMissing
 			}
 		}
@@ -493,6 +603,36 @@ func (v *VersionedSignedProposal) assertExecutionPayloadPresent() error {
 				v.Fulu.SignedBlock.Message == nil ||
 				v.Fulu.SignedBlock.Message.Body == nil ||
 				v.Fulu.SignedBlock.Message.Body.ExecutionPayload == nil {
+				return ErrDataMissing
+			}
+		}
+case spec.DataVersionGloas:
+		if v.Blinded {
+			if v.GloasBlinded == nil ||
+				v.GloasBlinded.Message == nil {
+				return ErrDataMissing
+			}
+		} else {
+			if v.Gloas == nil ||
+				v.Gloas.SignedBlock == nil ||
+				v.Gloas.SignedBlock.Message == nil ||
+				v.Gloas.SignedBlock.Message.Body == nil ||
+				v.Gloas.SignedBlock.Message.Body.ExecutionPayload == nil {
+				return ErrDataMissing
+			}
+		}
+case spec.DataVersionHeze:
+		if v.Blinded {
+			if v.HezeBlinded == nil ||
+				v.HezeBlinded.Message == nil {
+				return ErrDataMissing
+			}
+		} else {
+			if v.Heze == nil ||
+				v.Heze.SignedBlock == nil ||
+				v.Heze.SignedBlock.Message == nil ||
+				v.Heze.SignedBlock.Message.Body == nil ||
+				v.Heze.SignedBlock.Message.Body.ExecutionPayload == nil {
 				return ErrDataMissing
 			}
 		}
