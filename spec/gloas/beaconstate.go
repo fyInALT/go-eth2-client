@@ -75,7 +75,7 @@ type BeaconState struct {
 	Builders                      []Builder                          `dynssz-max:"BUILDER_REGISTRY_LIMIT" ssz-max:"1099511627776"`
 	NextWithdrawalBuilderIndex    uint64
 	ExecutionPayloadAvailability  [1024]byte                        `ssz-size:"1024"` // BitVector[SLOTS_PER_HISTORICAL_ROOT] = 8192 bits = 1024 bytes
-	BuilderPendingPayments        []BuilderPendingPayment           `dynssz-max:"BUILDER_PENDING_PAYMENTS_LIMIT" ssz-max:"65536"`
+	BuilderPendingPayments        []BuilderPendingPayment           `dynssz-size:"BUILDER_PENDING_PAYMENTS_LIMIT" ssz-size:"64"` // Vector (fixed-size), not List
 	BuilderPendingWithdrawals     []BuilderPendingWithdrawal        `dynssz-max:"BUILDER_PENDING_WITHDRAWALS_LIMIT" ssz-max:"262144"`
 	LatestBlockHash               phase0.Root                       `ssz-size:"32"`
 	PayloadExpectedWithdrawals    []capella.Withdrawal              `dynssz-max:"MAX_WITHDRAWALS_PER_PAYLOAD" ssz-max:"16"`
@@ -133,7 +133,7 @@ type BeaconStateHeze struct {
 	Builders                      []Builder                          `dynssz-max:"BUILDER_REGISTRY_LIMIT" ssz-max:"1099511627776"`
 	NextWithdrawalBuilderIndex    uint64
 	ExecutionPayloadAvailability  [1024]byte                        `ssz-size:"1024"` // BitVector[SLOTS_PER_HISTORICAL_ROOT] = 8192 bits = 1024 bytes
-	BuilderPendingPayments        []BuilderPendingPayment           `dynssz-max:"BUILDER_PENDING_PAYMENTS_LIMIT" ssz-max:"65536"`
+	BuilderPendingPayments        []BuilderPendingPayment           `dynssz-size:"BUILDER_PENDING_PAYMENTS_LIMIT" ssz-size:"64"` // Vector (fixed-size), not List
 	BuilderPendingWithdrawals     []BuilderPendingWithdrawal        `dynssz-max:"BUILDER_PENDING_WITHDRAWALS_LIMIT" ssz-max:"262144"`
 	LatestBlockHash               phase0.Root                       `ssz-size:"32"`
 	PayloadExpectedWithdrawals    []capella.Withdrawal              `dynssz-max:"MAX_WITHDRAWALS_PER_PAYLOAD" ssz-max:"16"`
