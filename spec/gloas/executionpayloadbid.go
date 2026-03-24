@@ -66,3 +66,18 @@ type SignedExecutionPayloadBidHeze struct {
 	Message   *ExecutionPayloadBidHeze `json:"message_heze"`
 	Signature phase0.BLSSignature      `json:"signature" ssz-size:"96"`
 }
+
+// GetInclusionListBits returns the InclusionListBits as a parsed structure.
+func (b *ExecutionPayloadBidHeze) GetInclusionListBits() InclusionListBits {
+	return InclusionListBits(b.InclusionListBits)
+}
+
+// SatisfiedILCount returns the count of satisfied ILs based on InclusionListBits.
+func (b *ExecutionPayloadBidHeze) SatisfiedILCount() int {
+	return b.GetInclusionListBits().SetCount()
+}
+
+// IsILSatisfied returns true if the IL at the given committee index was satisfied.
+func (b *ExecutionPayloadBidHeze) IsILSatisfied(committeeIndex int) bool {
+	return b.GetInclusionListBits().IsSet(committeeIndex)
+}
