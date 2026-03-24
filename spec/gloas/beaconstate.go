@@ -72,13 +72,13 @@ type BeaconState struct {
 	PendingConsolidations         []*electra.PendingConsolidation     `dynssz-max:"PENDING_CONSOLIDATIONS_LIMIT" ssz-max:"262144"`
 	ProposerLookahead             []uint64                           `dynssz-size:"(MIN_SEED_LOOKAHEAD+1)*SLOTS_PER_EPOCH" ssz-size:"64"`
 	// Gloas-specific fields
-	Builders                      []*Builder                         `dynssz-max:"BUILDER_REGISTRY_LIMIT" ssz-max:"1099511627776"`
+	Builders                      []Builder                          `dynssz-max:"BUILDER_REGISTRY_LIMIT" ssz-max:"1099511627776"`
 	NextWithdrawalBuilderIndex    uint64
-	ExecutionPayloadAvailability  []byte                             `ssz-size:"1024"` // SLOTS_PER_HISTORICAL_ROOT / 8 = 8192 bits = 1024 bytes
-	BuilderPendingPayments        []*BuilderPendingPayment            `dynssz-max:"BUILDER_PENDING_PAYMENTS_LIMIT" ssz-max:"65536"`
-	BuilderPendingWithdrawals     []*BuilderPendingWithdrawal         `dynssz-max:"BUILDER_PENDING_WITHDRAWALS_LIMIT" ssz-max:"262144"`
-	LatestBlockHash               phase0.Root                        `ssz-size:"32"`
-	PayloadExpectedWithdrawals    []*capella.Withdrawal              `dynssz-max:"MAX_WITHDRAWALS_PER_PAYLOAD" ssz-max:"16"`
+	ExecutionPayloadAvailability  [1024]byte                        `ssz-size:"1024"` // BitVector[SLOTS_PER_HISTORICAL_ROOT] = 8192 bits = 1024 bytes
+	BuilderPendingPayments        []BuilderPendingPayment           `dynssz-max:"BUILDER_PENDING_PAYMENTS_LIMIT" ssz-max:"65536"`
+	BuilderPendingWithdrawals     []BuilderPendingWithdrawal        `dynssz-max:"BUILDER_PENDING_WITHDRAWALS_LIMIT" ssz-max:"262144"`
+	LatestBlockHash               phase0.Root                       `ssz-size:"32"`
+	PayloadExpectedWithdrawals    []capella.Withdrawal              `dynssz-max:"MAX_WITHDRAWALS_PER_PAYLOAD" ssz-max:"16"`
 }
 
 // BeaconStateHeze represents a Heze beacon state.
@@ -130,13 +130,13 @@ type BeaconStateHeze struct {
 	PendingConsolidations         []*electra.PendingConsolidation     `dynssz-max:"PENDING_CONSOLIDATIONS_LIMIT" ssz-max:"262144"`
 	ProposerLookahead             []uint64                           `dynssz-size:"(MIN_SEED_LOOKAHEAD+1)*SLOTS_PER_EPOCH" ssz-size:"64"`
 	// Gloas/Heze-specific fields
-	Builders                      []*Builder                         `dynssz-max:"BUILDER_REGISTRY_LIMIT" ssz-max:"1099511627776"`
+	Builders                      []Builder                          `dynssz-max:"BUILDER_REGISTRY_LIMIT" ssz-max:"1099511627776"`
 	NextWithdrawalBuilderIndex    uint64
-	ExecutionPayloadAvailability  []byte                             `ssz-size:"1024"` // SLOTS_PER_HISTORICAL_ROOT / 8 = 8192 bits = 1024 bytes
-	BuilderPendingPayments        []*BuilderPendingPayment            `dynssz-max:"BUILDER_PENDING_PAYMENTS_LIMIT" ssz-max:"65536"`
-	BuilderPendingWithdrawals     []*BuilderPendingWithdrawal         `dynssz-max:"BUILDER_PENDING_WITHDRAWALS_LIMIT" ssz-max:"262144"`
-	LatestBlockHash               phase0.Root                        `ssz-size:"32"`
-	PayloadExpectedWithdrawals    []*capella.Withdrawal              `dynssz-max:"MAX_WITHDRAWALS_PER_PAYLOAD" ssz-max:"16"`
+	ExecutionPayloadAvailability  [1024]byte                        `ssz-size:"1024"` // BitVector[SLOTS_PER_HISTORICAL_ROOT] = 8192 bits = 1024 bytes
+	BuilderPendingPayments        []BuilderPendingPayment           `dynssz-max:"BUILDER_PENDING_PAYMENTS_LIMIT" ssz-max:"65536"`
+	BuilderPendingWithdrawals     []BuilderPendingWithdrawal        `dynssz-max:"BUILDER_PENDING_WITHDRAWALS_LIMIT" ssz-max:"262144"`
+	LatestBlockHash               phase0.Root                       `ssz-size:"32"`
+	PayloadExpectedWithdrawals    []capella.Withdrawal              `dynssz-max:"MAX_WITHDRAWALS_PER_PAYLOAD" ssz-max:"16"`
 }
 
 // Builder represents a builder in the builder registry.
@@ -144,7 +144,7 @@ type BeaconStateHeze struct {
 type Builder struct {
 	Pubkey            phase0.BLSPubKey `ssz-size:"48"` // 48-byte BLS public key
 	Version           uint8
-	ExecutionAddress  []byte `ssz-size:"20"` // 20-byte address
+	ExecutionAddress  [20]byte `ssz-size:"20"` // 20-byte address (must be fixed array for SSZ)
 	Balance           uint64
 	DepositEpoch      phase0.Epoch
 	WithdrawableEpoch phase0.Epoch
@@ -152,15 +152,16 @@ type Builder struct {
 
 // BuilderPendingPayment represents a pending payment to a builder.
 // Matches Lighthouse's BuilderPendingPayment struct
+// Note: Withdrawal is a value type (not pointer) to match Lighthouse's SSZ encoding
 type BuilderPendingPayment struct {
 	Weight     uint64
-	Withdrawal *BuilderPendingWithdrawal
+	Withdrawal BuilderPendingWithdrawal
 }
 
 // BuilderPendingWithdrawal represents a pending withdrawal from a builder.
 // Matches Lighthouse's BuilderPendingWithdrawal struct
 type BuilderPendingWithdrawal struct {
-	FeeRecipient  []byte `ssz-size:"20"` // 20-byte address
+	FeeRecipient  [20]byte `ssz-size:"20"` // 20-byte address (must be fixed array for SSZ)
 	Amount        uint64
 	BuilderIndex  uint64
 }

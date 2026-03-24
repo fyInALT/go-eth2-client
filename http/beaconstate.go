@@ -18,6 +18,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 
 	client "github.com/attestantio/go-eth2-client"
 	"github.com/attestantio/go-eth2-client/api"
@@ -176,6 +177,8 @@ case spec.DataVersionGloas:
 			if err != nil {
 				return nil, errors.Join(errors.New("failed to request specs for gloas state"), err)
 			}
+			// Add Gloas-specific constants that may not be in the spec response
+			addGloasSpecConstants(specs.Data)
 			dynSSZ = dynssz.NewDynSsz(specs.Data)
 		}
 		err = dynSSZ.UnmarshalSSZ(response.Data.Gloas, res.body)
@@ -190,6 +193,8 @@ case spec.DataVersionGloas:
 			if err != nil {
 				return nil, errors.Join(errors.New("failed to request specs for heze state"), err)
 			}
+			// Add Gloas/Heze-specific constants that may not be in the spec response
+			addGloasSpecConstants(specs.Data)
 			dynSSZ = dynssz.NewDynSsz(specs.Data)
 		}
 		err = dynSSZ.UnmarshalSSZ(response.Data.Heze, res.body)
@@ -240,4 +245,42 @@ case spec.DataVersionGloas:
 	}
 
 	return response, nil
+}
+
+// addGloasSpecConstants adds Gloas/Heze-specific constants to the specs map.
+// These constants are required for proper SSZ decoding but may not be exposed
+// by the CL client's /eth/v1/config/spec API.
+func addGloasSpecConstants(specs map[string]any) {
+	// Builder registry limit (2^40)
+	if _, ok := specs["BUILDER_REGISTRY_LIMIT"]; !ok {
+		specs["BUILDER_REGISTRY_LIMIT"] = uint64(1099511627776)
+	}
+	// Builder pending payments limit (64 for mainnet, derived from 2 * SLOTS_PER_EPOCH)
+	if _, ok := specs["BUILDER_PENDING_PAYMENTS_LIMIT"]; !ok {
+		if slotsPerEpoch, ok := specs["SLOTS_PER_EPOCH"].(string); ok {
+			if slots, err := strconv.ParseUint(slotsPerEpoch, 10, 64); err == nil {
+				specs["BUILDER_PENDING_PAYMENTS_LIMIT"] = 2 * slots
+			} else {
+				specs["BUILDER_PENDING_PAYMENTS_LIMIT"] = uint64(64)
+			}
+		} else {
+			specs["BUILDER_PENDING_PAYMENTS_LIMIT"] = uint64(64)
+		}
+	}
+	// Builder pending withdrawals limit
+	if _, ok := specs["BUILDER_PENDING_WITHDRAWALS_LIMIT"]; !ok {
+		specs["BUILDER_PENDING_WITHDRAWALS_LIMIT"] = uint64(1048576)
+	}
+	// Proposer lookahead slots (derived from (MIN_SEED_LOOKAHEAD + 1) * SLOTS_PER_EPOCH)
+	if _, ok := specs["PROPOSER_LOOKAHEAD_SLOTS"]; !ok {
+		if slotsPerEpoch, ok := specs["SLOTS_PER_EPOCH"].(string); ok {
+			if slots, err := strconv.ParseUint(slotsPerEpoch, 10, 64); err == nil {
+				specs["PROPOSER_LOOKAHEAD_SLOTS"] = 2 * slots // MIN_SEED_LOOKAHEAD=1, so (1+1)*SLOTS_PER_EPOCH
+			} else {
+				specs["PROPOSER_LOOKAHEAD_SLOTS"] = uint64(64)
+			}
+		} else {
+			specs["PROPOSER_LOOKAHEAD_SLOTS"] = uint64(64)
+		}
+	}
 }

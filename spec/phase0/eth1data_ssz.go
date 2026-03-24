@@ -23,11 +23,7 @@ func (e *ETH1Data) MarshalSSZTo(buf []byte) (dst []byte, err error) {
 	dst = ssz.MarshalUint64(dst, e.DepositCount)
 
 	// Field (2) 'BlockHash'
-	if size := len(e.BlockHash); size != 32 {
-		err = ssz.ErrBytesLengthFn("ETH1Data.BlockHash", size, 32)
-		return
-	}
-	dst = append(dst, e.BlockHash...)
+	dst = append(dst, e.BlockHash[:]...)
 
 	return
 }
@@ -47,10 +43,7 @@ func (e *ETH1Data) UnmarshalSSZ(buf []byte) error {
 	e.DepositCount = ssz.UnmarshallUint64(buf[32:40])
 
 	// Field (2) 'BlockHash'
-	if cap(e.BlockHash) == 0 {
-		e.BlockHash = make([]byte, 0, len(buf[40:72]))
-	}
-	e.BlockHash = append(e.BlockHash, buf[40:72]...)
+	copy(e.BlockHash[:], buf[40:72])
 
 	return err
 }
@@ -77,11 +70,7 @@ func (e *ETH1Data) HashTreeRootWith(hh ssz.HashWalker) (err error) {
 	hh.PutUint64(e.DepositCount)
 
 	// Field (2) 'BlockHash'
-	if size := len(e.BlockHash); size != 32 {
-		err = ssz.ErrBytesLengthFn("ETH1Data.BlockHash", size, 32)
-		return
-	}
-	hh.PutBytes(e.BlockHash)
+	hh.PutBytes(e.BlockHash[:])
 
 	hh.Merkleize(indx)
 	return

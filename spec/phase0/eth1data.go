@@ -30,7 +30,7 @@ import (
 type ETH1Data struct {
 	DepositRoot  Root `ssz-size:"32"`
 	DepositCount uint64
-	BlockHash    []byte `ssz-size:"32"`
+	BlockHash    Root `ssz-size:"32"`
 }
 
 // eth1DataJSON is the spec representation of the struct.
@@ -129,13 +129,16 @@ func (e *ETH1Data) unpack(eth1DataJSON *eth1DataJSON) error {
 		return errors.New("block hash missing")
 	}
 
-	if e.BlockHash, err = hex.DecodeString(strings.TrimPrefix(eth1DataJSON.BlockHash, "0x")); err != nil {
+	blockHash, err := hex.DecodeString(strings.TrimPrefix(eth1DataJSON.BlockHash, "0x"))
+	if err != nil {
 		return errors.Wrap(err, "invalid value for block hash")
 	}
 
-	if len(e.BlockHash) != HashLength {
+	if len(blockHash) != HashLength {
 		return errors.New("incorrect length for block hash")
 	}
+
+	copy(e.BlockHash[:], blockHash)
 
 	return nil
 }
