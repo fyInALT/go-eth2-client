@@ -16,6 +16,7 @@ package http
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -63,6 +64,25 @@ func (s *Service) SignedBeaconBlock(ctx context.Context,
 	switch httpResponse.contentType {
 	case ContentTypeSSZ:
 		response, err = s.signedBeaconBlockFromSSZ(ctx, httpResponse)
+		if err != nil && (httpResponse.consensusVersion == spec.DataVersionGloas ||
+			httpResponse.consensusVersion == spec.DataVersionHeze) {
+			// A peer may have adopted a newer draft SSZ layout for this fork.
+			// Its JSON representation still allows applications to read the fields they use.
+			jsonResponse, fetchErr := s.get(ctx, endpoint, "", &opts.Common, false)
+			if fetchErr != nil {
+				return nil, errors.Join(err, fetchErr)
+			}
+			response, err = s.signedBeaconBlockFromJSON(jsonResponse)
+			if err == nil {
+				var source struct {
+					Data json.RawMessage `json:"data"`
+				}
+				if err := json.Unmarshal(jsonResponse.body, &source); err != nil {
+					return nil, err
+				}
+				response.Data.SourceJSON = source.Data
+			}
+		}
 	case ContentTypeJSON:
 		response, err = s.signedBeaconBlockFromJSON(httpResponse)
 	default:

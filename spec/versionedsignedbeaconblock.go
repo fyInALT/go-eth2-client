@@ -38,6 +38,9 @@ type VersionedSignedBeaconBlock struct {
 	Fulu      *electra.SignedBeaconBlock
 	Gloas     *gloas.SignedBeaconBlock
 	Heze      *gloas.SignedBeaconBlockHeze
+
+	// SourceJSON retains the signed body after a fallback from SSZ to JSON.
+	SourceJSON []byte
 }
 
 // Slot returns the slot of the signed beacon block.
