@@ -272,6 +272,7 @@ func (s *SignedExecutionPayloadEnvelope) sszViewType(ds sszutils.DynamicSpecs) (
 	if err != nil {
 		return nil, err
 	}
+
 	return currentPQView(view, ds)
 }
 
@@ -280,5 +281,6 @@ func (s *SignedExecutionPayloadEnvelope) viewType() (any, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	return currentPQView(view, dynssz.GetGlobalDynSsz())
 }

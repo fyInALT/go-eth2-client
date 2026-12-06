@@ -17,13 +17,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/hex"
-	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"strconv"
 	"strings"
 	"time"
 
 	client "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/api"
+	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	dynssz "github.com/pk910/dynamic-ssz"
 )

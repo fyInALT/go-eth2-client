@@ -281,6 +281,7 @@ func (i *IndexedAttestation) sszViewType(ds sszutils.DynamicSpecs) (any, error) 
 	if err != nil {
 		return nil, err
 	}
+
 	return currentPQView(view, ds)
 }
 
@@ -289,5 +290,6 @@ func (i *IndexedAttestation) viewType() (any, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	return currentPQView(view, dynssz.GetGlobalDynSsz())
 }

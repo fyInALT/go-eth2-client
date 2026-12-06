@@ -372,6 +372,7 @@ func (b *BeaconState) sszViewType(ds sszutils.DynamicSpecs) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	return currentPQView(view, ds)
 }
 
@@ -380,5 +381,6 @@ func (b *BeaconState) viewType() (any, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	return currentPQView(view, dynssz.GetGlobalDynSsz())
 }
