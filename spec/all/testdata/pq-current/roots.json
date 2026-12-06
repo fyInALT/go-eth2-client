@@ -1,0 +1,24 @@
+{
+  "block_root": "0x66400f31cfda23e74a08e2f7cbbb2a562994ce77a87832b7d4376d544ff99348",
+  "state_root": "0x19e9f0ab7d06dedccb590f4e68fce60fc42cd304bfdf4bff057ef9cb47fb5003",
+  "profile": "pq8288-87000095-sighash-v1",
+  "cl_source": "ff839e8472712dc2b2a6603a7d73423fbb06aac7",
+  "blocks": [
+    {
+      "file": "block-12.ssz",
+      "root": "0x66400f31cfda23e74a08e2f7cbbb2a562994ce77a87832b7d4376d544ff99348"
+    },
+    {
+      "file": "block-20.ssz",
+      "root": "0xb069c737d11254585d60fb4d15f4abc78488320501edfeaf1a8e6dd2fba7a374"
+    },
+    {
+      "file": "block-22.ssz",
+      "root": "0x5d2cd8a1cfd4bd94bcb7bf6ea9a5d348d262b9b268081ea8a42d61460bb392e2"
+    },
+    {
+      "file": "block-64.ssz",
+      "root": "0xde040185a1d4d7b5166397c54202f243d5443eaf493bcb6d51c7079aa7da3304"
+    }
+  ]
+}

@@ -39,7 +39,7 @@ type IndexedAttestation struct {
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
-func (i *IndexedAttestation) viewType() (any, error) {
+func (i *IndexedAttestation) legacyViewType() (any, error) {
 	switch i.Version {
 	case version.DataVersionPhase0,
 		version.DataVersionAltair,
@@ -62,7 +62,7 @@ func (i *IndexedAttestation) viewType() (any, error) {
 
 // MarshalSSZDyn marshals the indexed attestation using the view that matches Version.
 func (i *IndexedAttestation) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
-	view, err := i.viewType()
+	view, err := i.sszViewType(ds)
 	if err != nil {
 		return nil, err
 	}
@@ -82,7 +82,7 @@ func (i *IndexedAttestation) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte)
 
 // SizeSSZDyn returns the SSZ size of the indexed attestation for the active Version.
 func (i *IndexedAttestation) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
-	view, err := i.viewType()
+	view, err := i.sszViewType(ds)
 	if err != nil {
 		return 0
 	}
@@ -102,7 +102,7 @@ func (i *IndexedAttestation) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
 
 // UnmarshalSSZDyn decodes the indexed attestation into the view that matches Version.
 func (i *IndexedAttestation) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) error {
-	view, err := i.viewType()
+	view, err := i.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -168,7 +168,7 @@ func indexedAttestationVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionElectra, nil
 	case *gloas.IndexedAttestation:
 		return version.DataVersionGloas, nil
-	case *pq.IndexedAttestation:
+	case *pq.IndexedAttestation, *pq.IndexedAttestationCurrent:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("IndexedAttestation: unsupported view type %T", view)
@@ -177,7 +177,7 @@ func indexedAttestationVersion(view any) (version.DataVersion, error) {
 
 // HashTreeRootWithDyn computes the SSZ hash tree root using the active Version's view.
 func (i *IndexedAttestation) HashTreeRootWithDyn(ds sszutils.DynamicSpecs, hh sszutils.HashWalker) error {
-	view, err := i.viewType()
+	view, err := i.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -274,4 +274,22 @@ func (i *IndexedAttestation) UnmarshalYAML(data []byte) error {
 	i.populateVersion(i.Version)
 
 	return nil
+}
+
+func (i *IndexedAttestation) sszViewType(ds sszutils.DynamicSpecs) (any, error) {
+	view, err := i.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+
+	return currentPQView(view, ds)
+}
+
+func (i *IndexedAttestation) viewType() (any, error) {
+	view, err := i.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+
+	return currentPQView(view, dynssz.GetGlobalDynSsz())
 }

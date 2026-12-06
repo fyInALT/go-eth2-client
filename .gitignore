@@ -25,3 +25,6 @@ Makefile
 
 # Local TODO
 TODO.md
+
+# Public current-profile regression captures, with CL-provided roots.
+!/spec/all/testdata/pq-current/*.ssz

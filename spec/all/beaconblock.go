@@ -45,7 +45,7 @@ type BeaconBlock struct {
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
-func (b *BeaconBlock) viewType() (any, error) {
+func (b *BeaconBlock) legacyViewType() (any, error) {
 	switch b.Version {
 	case version.DataVersionPhase0:
 		return (*phase0.BeaconBlock)(nil), nil
@@ -74,7 +74,7 @@ func (b *BeaconBlock) viewType() (any, error) {
 
 // MarshalSSZDyn marshals the block using the view that matches Version.
 func (b *BeaconBlock) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
-	view, err := b.viewType()
+	view, err := b.sszViewType(ds)
 	if err != nil {
 		return nil, err
 	}
@@ -94,7 +94,7 @@ func (b *BeaconBlock) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byt
 
 // SizeSSZDyn returns the SSZ size of the block for the active Version.
 func (b *BeaconBlock) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
-	view, err := b.viewType()
+	view, err := b.sszViewType(ds)
 	if err != nil {
 		return 0
 	}
@@ -114,7 +114,7 @@ func (b *BeaconBlock) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
 
 // UnmarshalSSZDyn decodes the block into the view that matches Version.
 func (b *BeaconBlock) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) error {
-	view, err := b.viewType()
+	view, err := b.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -193,7 +193,7 @@ func beaconBlockVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.BeaconBlock:
 		return version.DataVersionHeze, nil
-	case *pq.BeaconBlock:
+	case *pq.BeaconBlock, *pq.BeaconBlockCurrent:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("BeaconBlock: unsupported view type %T", view)
@@ -202,7 +202,7 @@ func beaconBlockVersion(view any) (version.DataVersion, error) {
 
 // HashTreeRootWithDyn computes the SSZ hash tree root using the active Version's view.
 func (b *BeaconBlock) HashTreeRootWithDyn(ds sszutils.DynamicSpecs, hh sszutils.HashWalker) error {
-	view, err := b.viewType()
+	view, err := b.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -299,4 +299,22 @@ func (b *BeaconBlock) UnmarshalYAML(data []byte) error {
 	b.populateVersion(b.Version)
 
 	return nil
+}
+
+func (b *BeaconBlock) sszViewType(ds sszutils.DynamicSpecs) (any, error) {
+	view, err := b.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+
+	return currentPQView(view, ds)
+}
+
+func (b *BeaconBlock) viewType() (any, error) {
+	view, err := b.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+
+	return currentPQView(view, dynssz.GetGlobalDynSsz())
 }

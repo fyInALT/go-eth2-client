@@ -23,6 +23,7 @@ import (
 
 	client "github.com/ethpandaops/go-eth2-client"
 	"github.com/ethpandaops/go-eth2-client/api"
+	"github.com/ethpandaops/go-eth2-client/spec/all"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	dynssz "github.com/pk910/dynamic-ssz"
 )
@@ -80,6 +81,7 @@ func (s *Service) Spec(ctx context.Context,
 	}
 
 	config := parseSpecMap(data)
+	all.ConfigureCurrentPQSSZ(config)
 
 	// The application mask domain type is not provided by all nodes, so add it here if not present.
 	if _, exists := config["DOMAIN_APPLICATION_MASK"]; !exists {

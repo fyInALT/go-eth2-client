@@ -38,7 +38,7 @@ type SignedExecutionPayloadEnvelope struct {
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
-func (s *SignedExecutionPayloadEnvelope) viewType() (any, error) {
+func (s *SignedExecutionPayloadEnvelope) legacyViewType() (any, error) {
 	switch s.Version {
 	case version.DataVersionGloas, version.DataVersionHeze:
 		return (*gloas.SignedExecutionPayloadEnvelope)(nil), nil
@@ -51,7 +51,7 @@ func (s *SignedExecutionPayloadEnvelope) viewType() (any, error) {
 
 // MarshalSSZDyn marshals the signed envelope using the view that matches Version.
 func (s *SignedExecutionPayloadEnvelope) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
-	view, err := s.viewType()
+	view, err := s.sszViewType(ds)
 	if err != nil {
 		return nil, err
 	}
@@ -71,7 +71,7 @@ func (s *SignedExecutionPayloadEnvelope) MarshalSSZDyn(ds sszutils.DynamicSpecs,
 
 // SizeSSZDyn returns the SSZ size of the signed envelope for the active Version.
 func (s *SignedExecutionPayloadEnvelope) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
-	view, err := s.viewType()
+	view, err := s.sszViewType(ds)
 	if err != nil {
 		return 0
 	}
@@ -91,7 +91,7 @@ func (s *SignedExecutionPayloadEnvelope) SizeSSZDyn(ds sszutils.DynamicSpecs) in
 
 // UnmarshalSSZDyn decodes the signed envelope into the view that matches Version.
 func (s *SignedExecutionPayloadEnvelope) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) error {
-	view, err := s.viewType()
+	view, err := s.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -156,7 +156,7 @@ func signedExecutionPayloadEnvelopeVersion(view any) (version.DataVersion, error
 	switch view.(type) {
 	case *gloas.SignedExecutionPayloadEnvelope:
 		return version.DataVersionGloas, nil
-	case *pq.SignedExecutionPayloadEnvelope:
+	case *pq.SignedExecutionPayloadEnvelope, *pq.SignedExecutionPayloadEnvelopeCurrent:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("SignedExecutionPayloadEnvelope: unsupported view type %T", view)
@@ -165,7 +165,7 @@ func signedExecutionPayloadEnvelopeVersion(view any) (version.DataVersion, error
 
 // HashTreeRootWithDyn computes the SSZ hash tree root using the active Version's view.
 func (s *SignedExecutionPayloadEnvelope) HashTreeRootWithDyn(ds sszutils.DynamicSpecs, hh sszutils.HashWalker) error {
-	view, err := s.viewType()
+	view, err := s.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -265,4 +265,22 @@ func (s *SignedExecutionPayloadEnvelope) ToVersioned() (*spec.VersionedSignedExe
 // src.Version and feeding it through s.FromView.
 func (s *SignedExecutionPayloadEnvelope) FromVersioned(src *spec.VersionedSignedExecutionPayloadEnvelope) error {
 	return fromVersioned(s, src)
+}
+
+func (s *SignedExecutionPayloadEnvelope) sszViewType(ds sszutils.DynamicSpecs) (any, error) {
+	view, err := s.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+
+	return currentPQView(view, ds)
+}
+
+func (s *SignedExecutionPayloadEnvelope) viewType() (any, error) {
+	view, err := s.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+
+	return currentPQView(view, dynssz.GetGlobalDynSsz())
 }
