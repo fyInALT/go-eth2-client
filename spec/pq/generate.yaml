@@ -51,3 +51,25 @@ types:
     output: validatorpreregistrationrequest_ssz.go
   - name: VoluntaryExitRequest
     output: voluntaryexitrequest_ssz.go
+  - name: ExecutionRequestsCurrent
+    output: executionrequestscurrent_ssz.go
+  - name: IndexedAttestationCurrent
+    output: indexedattestationcurrent_ssz.go
+  - name: AttesterSlashingCurrent
+    output: attesterslashingcurrent_ssz.go
+  - name: ExecutionPayloadEnvelopeCurrent
+    output: executionpayloadenvelopecurrent_ssz.go
+  - name: SignedExecutionPayloadEnvelopeCurrent
+    output: signedexecutionpayloadenvelopecurrent_ssz.go
+  - name: BeaconBlockBodyCurrent
+    output: beaconblockbodycurrent_ssz.go
+  - name: BeaconBlockCurrent
+    output: beaconblockcurrent_ssz.go
+  - name: SignedBeaconBlockCurrent
+    output: signedbeaconblockcurrent_ssz.go
+  - name: BeaconStateCurrent
+    output: beaconstatecurrent_ssz.go
+  - name: ValidatorPQRegistrationRequest
+    output: validatorpqregistrationrequest_ssz.go
+  - name: BuilderPQRegistrationRequest
+    output: builderpqregistrationrequest_ssz.go

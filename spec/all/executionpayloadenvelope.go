@@ -40,7 +40,7 @@ type ExecutionPayloadEnvelope struct {
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
-func (e *ExecutionPayloadEnvelope) viewType() (any, error) {
+func (e *ExecutionPayloadEnvelope) legacyViewType() (any, error) {
 	switch e.Version {
 	case version.DataVersionGloas, version.DataVersionHeze:
 		return (*gloas.ExecutionPayloadEnvelope)(nil), nil
@@ -53,7 +53,7 @@ func (e *ExecutionPayloadEnvelope) viewType() (any, error) {
 
 // MarshalSSZDyn marshals the envelope using the view that matches Version.
 func (e *ExecutionPayloadEnvelope) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
-	view, err := e.viewType()
+	view, err := e.sszViewType(ds)
 	if err != nil {
 		return nil, err
 	}
@@ -73,7 +73,7 @@ func (e *ExecutionPayloadEnvelope) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf [
 
 // SizeSSZDyn returns the SSZ size of the envelope for the active Version.
 func (e *ExecutionPayloadEnvelope) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
-	view, err := e.viewType()
+	view, err := e.sszViewType(ds)
 	if err != nil {
 		return 0
 	}
@@ -93,7 +93,7 @@ func (e *ExecutionPayloadEnvelope) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
 
 // UnmarshalSSZDyn decodes the envelope into the view that matches Version.
 func (e *ExecutionPayloadEnvelope) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) error {
-	view, err := e.viewType()
+	view, err := e.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -163,7 +163,7 @@ func executionPayloadEnvelopeVersion(view any) (version.DataVersion, error) {
 	switch view.(type) {
 	case *gloas.ExecutionPayloadEnvelope:
 		return version.DataVersionGloas, nil
-	case *pq.ExecutionPayloadEnvelope:
+	case *pq.ExecutionPayloadEnvelope, *pq.ExecutionPayloadEnvelopeCurrent:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("ExecutionPayloadEnvelope: unsupported view type %T", view)
@@ -172,7 +172,7 @@ func executionPayloadEnvelopeVersion(view any) (version.DataVersion, error) {
 
 // HashTreeRootWithDyn computes the SSZ hash tree root using the active Version's view.
 func (e *ExecutionPayloadEnvelope) HashTreeRootWithDyn(ds sszutils.DynamicSpecs, hh sszutils.HashWalker) error {
-	view, err := e.viewType()
+	view, err := e.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -272,4 +272,20 @@ func (e *ExecutionPayloadEnvelope) ToVersioned() (*spec.VersionedExecutionPayloa
 // src.Version and feeding it through e.FromView.
 func (e *ExecutionPayloadEnvelope) FromVersioned(src *spec.VersionedExecutionPayloadEnvelope) error {
 	return fromVersioned(e, src)
+}
+
+func (e *ExecutionPayloadEnvelope) sszViewType(ds sszutils.DynamicSpecs) (any, error) {
+	view, err := e.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+	return currentPQView(view, ds)
+}
+
+func (e *ExecutionPayloadEnvelope) viewType() (any, error) {
+	view, err := e.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+	return currentPQView(view, dynssz.GetGlobalDynSsz())
 }

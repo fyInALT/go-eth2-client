@@ -37,7 +37,7 @@ type AttesterSlashing struct {
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
-func (a *AttesterSlashing) viewType() (any, error) {
+func (a *AttesterSlashing) legacyViewType() (any, error) {
 	switch a.Version {
 	case version.DataVersionPhase0,
 		version.DataVersionAltair,
@@ -60,7 +60,7 @@ func (a *AttesterSlashing) viewType() (any, error) {
 
 // MarshalSSZDyn marshals the slashing using the view that matches Version.
 func (a *AttesterSlashing) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
-	view, err := a.viewType()
+	view, err := a.sszViewType(ds)
 	if err != nil {
 		return nil, err
 	}
@@ -80,7 +80,7 @@ func (a *AttesterSlashing) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) (
 
 // SizeSSZDyn returns the SSZ size of the slashing for the active Version.
 func (a *AttesterSlashing) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
-	view, err := a.viewType()
+	view, err := a.sszViewType(ds)
 	if err != nil {
 		return 0
 	}
@@ -100,7 +100,7 @@ func (a *AttesterSlashing) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
 
 // UnmarshalSSZDyn decodes the slashing into the view that matches Version.
 func (a *AttesterSlashing) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) error {
-	view, err := a.viewType()
+	view, err := a.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -173,7 +173,7 @@ func attesterSlashingVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionElectra, nil
 	case *gloas.AttesterSlashing:
 		return version.DataVersionGloas, nil
-	case *pq.AttesterSlashing:
+	case *pq.AttesterSlashing, *pq.AttesterSlashingCurrent:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("AttesterSlashing: unsupported view type %T", view)
@@ -182,7 +182,7 @@ func attesterSlashingVersion(view any) (version.DataVersion, error) {
 
 // HashTreeRootWithDyn computes the SSZ hash tree root using the active Version's view.
 func (a *AttesterSlashing) HashTreeRootWithDyn(ds sszutils.DynamicSpecs, hh sszutils.HashWalker) error {
-	view, err := a.viewType()
+	view, err := a.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -279,4 +279,20 @@ func (a *AttesterSlashing) UnmarshalYAML(data []byte) error {
 	a.populateVersion(a.Version)
 
 	return nil
+}
+
+func (a *AttesterSlashing) sszViewType(ds sszutils.DynamicSpecs) (any, error) {
+	view, err := a.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+	return currentPQView(view, ds)
+}
+
+func (a *AttesterSlashing) viewType() (any, error) {
+	view, err := a.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+	return currentPQView(view, dynssz.GetGlobalDynSsz())
 }

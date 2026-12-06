@@ -36,6 +36,8 @@ type ExecutionRequests struct {
 	Consolidations            []*electra.ConsolidationRequest
 	BuilderDeposits           []*gloas.BuilderDepositRequest
 	BuilderExits              []*gloas.BuilderExitRequest
+	ValidatorPQRegistrations  []*pq.ValidatorPQRegistrationRequest
+	BuilderPQRegistrations    []*pq.BuilderPQRegistrationRequest
 	ValidatorPreregistrations []*pq.ValidatorPreregistrationRequest
 	BuilderPreregistrations   []*pq.BuilderPreregistrationRequest
 	VoluntaryExits            []*pq.VoluntaryExitRequest
@@ -43,7 +45,7 @@ type ExecutionRequests struct {
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
-func (e *ExecutionRequests) viewType() (any, error) {
+func (e *ExecutionRequests) legacyViewType() (any, error) {
 	switch e.Version {
 	case version.DataVersionElectra,
 		version.DataVersionFulu:
@@ -60,7 +62,7 @@ func (e *ExecutionRequests) viewType() (any, error) {
 
 // MarshalSSZDyn marshals the requests using the view that matches Version.
 func (e *ExecutionRequests) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
-	view, err := e.viewType()
+	view, err := e.sszViewType(ds)
 	if err != nil {
 		return nil, err
 	}
@@ -80,7 +82,7 @@ func (e *ExecutionRequests) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) 
 
 // SizeSSZDyn returns the SSZ size of the requests for the active Version.
 func (e *ExecutionRequests) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
-	view, err := e.viewType()
+	view, err := e.sszViewType(ds)
 	if err != nil {
 		return 0
 	}
@@ -100,7 +102,7 @@ func (e *ExecutionRequests) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
 
 // UnmarshalSSZDyn decodes the requests into the view that matches Version.
 func (e *ExecutionRequests) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) error {
-	view, err := e.viewType()
+	view, err := e.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -164,7 +166,7 @@ func executionRequestsVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionElectra, nil
 	case *gloas.ExecutionRequests:
 		return version.DataVersionGloas, nil
-	case *pq.ExecutionRequests:
+	case *pq.ExecutionRequests, *pq.ExecutionRequestsCurrent:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("ExecutionRequests: unsupported view type %T", view)
@@ -173,7 +175,7 @@ func executionRequestsVersion(view any) (version.DataVersion, error) {
 
 // HashTreeRootWithDyn computes the SSZ hash tree root using the active Version's view.
 func (e *ExecutionRequests) HashTreeRootWithDyn(ds sszutils.DynamicSpecs, hh sszutils.HashWalker) error {
-	view, err := e.viewType()
+	view, err := e.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -270,4 +272,20 @@ func (e *ExecutionRequests) UnmarshalYAML(data []byte) error {
 	e.populateVersion(e.Version)
 
 	return nil
+}
+
+func (e *ExecutionRequests) sszViewType(ds sszutils.DynamicSpecs) (any, error) {
+	view, err := e.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+	return currentPQView(view, ds)
+}
+
+func (e *ExecutionRequests) viewType() (any, error) {
+	view, err := e.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+	return currentPQView(view, dynssz.GetGlobalDynSsz())
 }
