@@ -75,6 +75,13 @@ func marshalStruct(value any) ([]byte, error) {
 }
 
 func encodeValue(rv reflect.Value) ([]byte, error) {
+	// Named byte slices such as bellatrix.Transaction have value-receiver
+	// JSON methods. Encode them as Beacon API hex strings, including "0x"
+	// for an empty value, rather than delegating to those methods.
+	if rv.Kind() == reflect.Slice && rv.Type().Elem() == byteType {
+		return []byte(strconv.Quote("0x" + hex.EncodeToString(rv.Bytes()))), nil
+	}
+
 	if rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
 			return []byte("null"), nil
@@ -158,6 +165,12 @@ func unmarshalStruct(input []byte, value any) error {
 }
 
 func decodeValue(raw json.RawMessage, rv reflect.Value) error {
+	// Allocate byte slices here. Transaction.UnmarshalJSON has a value
+	// receiver and cannot allocate storage for a newly decoded transaction.
+	if rv.Kind() == reflect.Slice && rv.Type().Elem() == byteType {
+		return decodeBytes(raw, rv)
+	}
+
 	if rv.Kind() == reflect.Pointer {
 		if string(bytes.TrimSpace(raw)) == "null" {
 			rv.SetZero()

@@ -23,6 +23,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/deneb"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/ethpandaops/go-eth2-client/spec/version"
 	"github.com/holiman/uint256"
 	dynssz "github.com/pk910/dynamic-ssz"
@@ -33,6 +34,7 @@ import (
 // of fields from every fork. Fields populated on a given instance depend on
 // Version.
 type ExecutionPayload struct {
+	DependencyProof []byte
 	Version         version.DataVersion
 	ParentHash      phase0.Hash32
 	FeeRecipient    bellatrix.ExecutionAddress
@@ -58,7 +60,7 @@ type ExecutionPayload struct {
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
-func (e *ExecutionPayload) viewType() (any, error) {
+func (e *ExecutionPayload) legacyViewType() (any, error) {
 	switch e.Version {
 	case version.DataVersionBellatrix:
 		return (*bellatrix.ExecutionPayload)(nil), nil
@@ -81,7 +83,7 @@ func (e *ExecutionPayload) viewType() (any, error) {
 
 // MarshalSSZDyn marshals the payload using the view that matches Version.
 func (e *ExecutionPayload) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
-	view, err := e.viewType()
+	view, err := e.sszViewType(ds)
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +103,7 @@ func (e *ExecutionPayload) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) (
 
 // SizeSSZDyn returns the SSZ size of the payload for the active Version.
 func (e *ExecutionPayload) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
-	view, err := e.viewType()
+	view, err := e.sszViewType(ds)
 	if err != nil {
 		return 0
 	}
@@ -121,7 +123,7 @@ func (e *ExecutionPayload) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
 
 // UnmarshalSSZDyn decodes the payload into the view that matches Version.
 func (e *ExecutionPayload) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) error {
-	view, err := e.viewType()
+	view, err := e.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -187,6 +189,8 @@ func executionPayloadVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionCapella, nil
 	case *deneb.ExecutionPayload:
 		return version.DataVersionDeneb, nil
+	case *pq.ExecutionPayloadCurrent:
+		return version.DataVersionPQ, nil
 	case *gloas.ExecutionPayload:
 		return version.DataVersionGloas, nil
 	default:
@@ -196,7 +200,7 @@ func executionPayloadVersion(view any) (version.DataVersion, error) {
 
 // HashTreeRootWithDyn computes the SSZ hash tree root using the active Version's view.
 func (e *ExecutionPayload) HashTreeRootWithDyn(ds sszutils.DynamicSpecs, hh sszutils.HashWalker) error {
-	view, err := e.viewType()
+	view, err := e.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -293,4 +297,20 @@ func (e *ExecutionPayload) UnmarshalYAML(data []byte) error {
 	e.populateVersion(e.Version)
 
 	return nil
+}
+
+func (e *ExecutionPayload) sszViewType(ds sszutils.DynamicSpecs) (any, error) {
+	view, err := e.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+	if e.Version != version.DataVersionPQ {
+		return view, nil
+	}
+
+	return currentPQView(view, ds)
+}
+
+func (e *ExecutionPayload) viewType() (any, error) {
+	return e.sszViewType(dynssz.GetGlobalDynSsz())
 }

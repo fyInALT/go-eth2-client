@@ -21,6 +21,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/spec/electra"
 	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
+	"github.com/holiman/uint256"
 )
 
 type ValidatorPQRegistrationRequest struct {
@@ -60,7 +61,7 @@ type AttesterSlashingCurrent struct {
 }
 
 type ExecutionPayloadEnvelopeCurrent struct {
-	Payload               *gloas.ExecutionPayload   `ssz-index:"0" json:"payload"`
+	Payload               *ExecutionPayloadCurrent  `ssz-index:"0" json:"payload"`
 	ExecutionRequests     *ExecutionRequestsCurrent `ssz-index:"1" json:"execution_requests"`
 	BuilderIndex          gloas.BuilderIndex        `ssz-index:"2" json:"builder_index"`
 	BeaconBlockRoot       phase0.Root               `ssz-index:"3" json:"beacon_block_root"`
@@ -185,3 +186,29 @@ func (v *BuilderPQRegistrationRequest) MarshalJSON() ([]byte, error) { return ma
 func (v *BuilderPQRegistrationRequest) UnmarshalJSON(data []byte) error {
 	return unmarshalStruct(data, v)
 }
+
+type ExecutionPayloadCurrent struct {
+	ParentHash      phase0.Hash32              `ssz-index:"0" json:"parent_hash"`
+	FeeRecipient    bellatrix.ExecutionAddress `ssz-index:"1" json:"fee_recipient"`
+	StateRoot       phase0.Root                `ssz-index:"2" json:"state_root"`
+	ReceiptsRoot    phase0.Root                `ssz-index:"3" json:"receipts_root"`
+	LogsBloom       [256]byte                  `ssz-index:"4" json:"logs_bloom"`
+	PrevRandao      [32]byte                   `ssz-index:"5" json:"prev_randao"`
+	BlockNumber     uint64                     `ssz-index:"6" json:"block_number"`
+	GasLimit        uint64                     `ssz-index:"7" json:"gas_limit"`
+	GasUsed         uint64                     `ssz-index:"8" json:"gas_used"`
+	Timestamp       uint64                     `ssz-index:"9" json:"timestamp"`
+	ExtraData       []byte                     `ssz-index:"10" dynssz-max:"MAX_EXTRA_DATA_BYTES" json:"extra_data" ssz-max:"32"`
+	BaseFeePerGas   *uint256.Int               `ssz-index:"11" json:"base_fee_per_gas" ssz-type:"uint256"`
+	BlockHash       phase0.Hash32              `ssz-index:"12" json:"block_hash"`
+	Transactions    []bellatrix.Transaction    `ssz-index:"13" json:"transactions" ssz-type:"progressive-list,progressive-list"`
+	Withdrawals     []*capella.Withdrawal      `ssz-index:"14" json:"withdrawals" ssz-type:"progressive-list"`
+	BlobGasUsed     uint64                     `ssz-index:"15" json:"blob_gas_used"`
+	ExcessBlobGas   uint64                     `ssz-index:"16" json:"excess_blob_gas"`
+	BlockAccessList gloas.BlockAccessList      `ssz-index:"17" json:"block_access_list" ssz-type:"progressive-list"`
+	SlotNumber      uint64                     `ssz-index:"18" json:"slot_number"`
+	DependencyProof []byte                     `ssz-index:"19" json:"dependency_proof" ssz-max:"1048576"`
+}
+
+func (v *ExecutionPayloadCurrent) MarshalJSON() ([]byte, error)    { return marshalStruct(v) }
+func (v *ExecutionPayloadCurrent) UnmarshalJSON(data []byte) error { return unmarshalStruct(data, v) }
