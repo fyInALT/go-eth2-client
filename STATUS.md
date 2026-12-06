@@ -21,3 +21,13 @@ legacy versioned containers remain the historical schema.
 
 Downstream Dora integration and live indexing are still pending. No devnet-3
 single-layer cryptographic support is claimed by this codec change.
+
+The live explorer exposed an additional private 8288 payload extension: the
+running CL appends dependency_proof as field 19, bounded to 1 MiB, while the
+historical payload has 19 fields. A separately typed current payload now retains
+that proof behind the exact private selector. Real empty and proof-bearing
+envelopes round-trip byte for byte; their message roots were independently
+authenticated by verifying the original proposer XMSS signatures with native
+SDK revision 17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b. This also exposed and fixed
+a JSON allocation panic in named transaction byte slices. Full module tests and
+go vet passed. Hosted validation and downstream explorer acceptance remain open.

@@ -16,6 +16,7 @@ package all
 import (
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"os"
 	"testing"
 
@@ -91,5 +92,57 @@ func TestCurrentPQCodecSelectionIsExplicit(t *testing.T) {
 		values := map[string]any{"CONSENSUS_PROFILE": profile, CurrentPQSpec: uint64(1)}
 		ConfigureCurrentPQSSZ(values)
 		require.NotContains(t, values, CurrentPQSpec)
+	}
+}
+
+func TestCurrentPQRealPayloadEnvelopes(t *testing.T) {
+	configBytes, err := os.ReadFile("testdata/pq-current/spec.json")
+	require.NoError(t, err)
+	var config map[string]any
+	require.NoError(t, json.Unmarshal(configBytes, &config))
+	ConfigureCurrentPQSSZ(config)
+	ds := dynssz.NewDynSsz(config)
+	dynssz.SetGlobalSpecs(config)
+	t.Cleanup(func() { dynssz.SetGlobalSpecs(nil) })
+	metadataBytes, err := os.ReadFile("testdata/pq-current/envelope-meta.json")
+	require.NoError(t, err)
+	var metadata []struct {
+		Slot        uint64 `json:"slot"`
+		MessageRoot string `json:"message_root"`
+	}
+	require.NoError(t, json.Unmarshal(metadataBytes, &metadata))
+	for _, fixture := range metadata {
+		t.Run(fmt.Sprint(fixture.Slot), func(t *testing.T) {
+			path := fmt.Sprintf("testdata/pq-current/envelope-%d", fixture.Slot)
+			raw, err := os.ReadFile(path + ".ssz")
+			require.NoError(t, err)
+			value := &SignedExecutionPayloadEnvelope{Version: version.DataVersionPQ}
+			require.NoError(t, ds.UnmarshalSSZ(value, raw))
+			encoded, err := ds.MarshalSSZ(value)
+			require.NoError(t, err)
+			require.Equal(t, raw, encoded)
+			// The expected message roots were independently authenticated with
+			// the live proposer's XMSS signature and the pinned native SDK.
+			root, err := ds.HashTreeRoot(value.Message)
+			require.NoError(t, err)
+			require.Equal(t, fixture.MessageRoot, fmt.Sprintf("0x%x", root))
+			apiJSON, err := os.ReadFile(path + ".json")
+			require.NoError(t, err)
+			fromJSON := &SignedExecutionPayloadEnvelope{Version: version.DataVersionPQ}
+			require.NoError(t, json.Unmarshal(apiJSON, fromJSON))
+			jsonSSZ, err := ds.MarshalSSZ(fromJSON)
+			require.NoError(t, err)
+			require.Equal(t, raw, jsonSSZ, "live JSON must preserve the private proof and signature")
+			generatedJSON, err := json.Marshal(value)
+			require.NoError(t, err)
+			generated := &SignedExecutionPayloadEnvelope{Version: version.DataVersionPQ}
+			require.NoError(t, json.Unmarshal(generatedJSON, generated))
+			generatedSSZ, err := ds.MarshalSSZ(generated)
+			require.NoError(t, err)
+			require.Equal(t, raw, generatedSSZ)
+			value.Message.Payload.DependencyProof = make([]byte, 1048577)
+			_, err = ds.MarshalSSZ(value)
+			require.Error(t, err, "the private ByteList bound must be enforced")
+		})
 	}
 }

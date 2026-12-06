@@ -70,6 +70,7 @@ types:
       - ../capella.ExecutionPayload
       - ../deneb.ExecutionPayload
       - ../gloas.ExecutionPayload
+      - ../pq.ExecutionPayloadCurrent
 
   - name: ExecutionPayloadHeader
     output: executionpayloadheader_ssz.go

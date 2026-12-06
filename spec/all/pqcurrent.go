@@ -14,6 +14,7 @@
 package all
 
 import (
+	"github.com/ethpandaops/go-eth2-client/spec/gloas"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	"github.com/pk910/dynamic-ssz/sszutils"
 )
@@ -43,6 +44,8 @@ func currentPQView(view any, ds sszutils.DynamicSpecs) (any, error) {
 		return view, nil
 	}
 	switch view.(type) {
+	case *gloas.ExecutionPayload:
+		return (*pq.ExecutionPayloadCurrent)(nil), nil
 	case *pq.BeaconState:
 		return (*pq.BeaconStateCurrent)(nil), nil
 	case *pq.BeaconBlockBody:

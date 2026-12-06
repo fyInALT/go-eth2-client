@@ -73,3 +73,5 @@ types:
     output: validatorpqregistrationrequest_ssz.go
   - name: BuilderPQRegistrationRequest
     output: builderpqregistrationrequest_ssz.go
+  - name: ExecutionPayloadCurrent
+    output: executionpayloadcurrent_ssz.go
