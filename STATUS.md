@@ -65,3 +65,15 @@ separately; focused race33 passed,one existing skip; go vet ./... passed.
 Final focused tests and reproducible code generation also passed. No new skips
 or expected-root edits. Full Dora/native-network acceptance and hosted CI are
 still required before claiming deployment readiness.
+
+### Native HTTP header follow-up
+
+The actual CL header endpoint carries the full1556-byte XMSS signature.
+Extended the existing HTTP-only XMSS metadata field to retain both1556 and2404
+bytes. Its original96-byte BLS SSZ codec and all expected roots remain
+unchanged; native SSZ downloads use SignedBeaconBlockHeaderV022. Reusing a
+header receiver across XMSS/BLS responses now clears the prior family instead
+of retaining stale signature metadata. Local HTTP tests read the actual-shaped
+header endpoint in both preset campaigns. Full module348 tests passed with16
+existing skips listed separately; affected race87 passed with2 existing skips;
+go vet passed. No new skips or expected-root edits.

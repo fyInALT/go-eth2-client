@@ -29,6 +29,7 @@ import (
 	"github.com/ethpandaops/go-eth2-client/api"
 	ethhttp "github.com/ethpandaops/go-eth2-client/http"
 	"github.com/ethpandaops/go-eth2-client/spec/all"
+	"github.com/ethpandaops/go-eth2-client/spec/phase0"
 	"github.com/ethpandaops/go-eth2-client/spec/pq"
 	dynssz "github.com/pk910/dynamic-ssz"
 	"github.com/stretchr/testify/require"
@@ -76,6 +77,10 @@ func TestNative022HTTPAgnosticSSZAndJSON(t *testing.T) {
 					case "/eth/v1/node/syncing":
 						_, _ = w.Write([]byte(`{"data":{"is_syncing":false,"is_optimistic":false,"el_offline":false,"head_slot":"7","sync_distance":"0"}}`))
 						return
+					case "/eth/v1/beacon/headers/head":
+						header := &pq.SignedBeaconBlockHeaderV022{Message: &phase0.BeaconBlockHeader{Slot: 7}, NativeXMSSSignature: values["SignedBeaconBlock.pattern"].(*pq.SignedBeaconBlockV022).NativeXMSSSignature}
+						_ = json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"root": phase0.Root{1}, "canonical": true, "header": header}})
+						return
 					case "/eth/v1/config/spec":
 						_ = json.NewEncoder(w).Encode(map[string]any{"data": config})
 						return
@@ -100,6 +105,9 @@ func TestNative022HTTPAgnosticSSZAndJSON(t *testing.T) {
 				t.Cleanup(cancel)
 				service, err := ethhttp.New(ctx, ethhttp.WithAddress(srv.URL), ethhttp.WithCustomSpecSupport(true), ethhttp.WithEnforceJSON(format == "json"))
 				require.NoError(t, err)
+				header, err := service.(client.BeaconBlockHeadersProvider).BeaconBlockHeader(ctx, &api.BeaconBlockHeaderOpts{Block: "head"})
+				require.NoError(t, err)
+				require.Len(t, header.Data.Header.XMSSSignature, 1556)
 				block, err := service.(client.SignedBeaconBlockProvider).AgnosticSignedBeaconBlock(ctx, &api.SignedBeaconBlockOpts{Block: "head"})
 				require.NoError(t, err)
 				state, err := service.(client.BeaconStateProvider).AgnosticBeaconState(ctx, &api.BeaconStateOpts{State: "head"})

@@ -27,6 +27,10 @@ import (
 // SignedBeaconBlockHeader provides information about a signed beacon block header.
 const xmssSignatureLength = 2404
 
+// Native PQ780d3d1f uses a1556-byte carried signature. This field is HTTP
+// metadata only; the historical96-byte SSZ header encoding stays unchanged.
+const nativeXMSSSignatureLength = 1556
+
 type SignedBeaconBlockHeader struct {
 	Message       *BeaconBlockHeader
 	Signature     BLSSignature `ssz-size:"96"`
@@ -116,7 +120,8 @@ func (s *SignedBeaconBlockHeader) unpack(signedBeaconBlockHeaderJSON *signedBeac
 		return errors.Wrap(err, "invalid value for signature")
 	}
 
-	if len(signature) == xmssSignatureLength {
+	if len(signature) == xmssSignatureLength || len(signature) == nativeXMSSSignatureLength {
+		s.Signature = BLSSignature{}
 		s.XMSSSignature = signature
 
 		return nil
@@ -126,6 +131,7 @@ func (s *SignedBeaconBlockHeader) unpack(signedBeaconBlockHeaderJSON *signedBeac
 		return errors.New("incorrect length for signature")
 	}
 
+	s.XMSSSignature = nil
 	copy(s.Signature[:], signature)
 
 	return nil
