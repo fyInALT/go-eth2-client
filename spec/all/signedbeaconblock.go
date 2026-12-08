@@ -34,10 +34,11 @@ import (
 
 // SignedBeaconBlock is a fork-agnostic signed beacon block.
 type SignedBeaconBlock struct {
-	Version       version.DataVersion
-	Message       *BeaconBlock
-	Signature     phase0.BLSSignature
-	XMSSSignature pq.XMSSSignature
+	Version             version.DataVersion
+	Message             *BeaconBlock
+	Signature           phase0.BLSSignature
+	XMSSSignature       pq.XMSSSignature
+	NativeXMSSSignature pq.XMSSSignatureV022
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -190,7 +191,7 @@ func signedBeaconBlockVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.SignedBeaconBlock:
 		return version.DataVersionHeze, nil
-	case *pq.SignedBeaconBlock, *pq.SignedBeaconBlockCurrent:
+	case *pq.SignedBeaconBlock, *pq.SignedBeaconBlockCurrent, *pq.SignedBeaconBlockV022:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("SignedBeaconBlock: unsupported view type %T", view)
@@ -314,4 +315,17 @@ func (s *SignedBeaconBlock) viewType() (any, error) {
 	}
 
 	return currentPQView(view, dynssz.GetGlobalDynSsz())
+}
+
+// UnmarshalJSONWithSpecs decodes with the caller's immutable chain spec snapshot.
+func (s *SignedBeaconBlock) UnmarshalJSONWithSpecs(data []byte, ds sszutils.DynamicSpecs) error {
+	view, err := s.sszViewType(ds)
+	if err != nil {
+		return err
+	}
+	if err := unmarshalAsSpecifiedView(s, view, data); err != nil {
+		return err
+	}
+	s.populateVersion(s.Version)
+	return nil
 }

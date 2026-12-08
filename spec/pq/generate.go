@@ -13,5 +13,8 @@
 
 package pq
 
-//go:generate rm -f *_ssz.go
+//go:generate sh -c "rm -f *_ssz.go"
 //go:generate go tool dynssz-gen -config generate.yaml -remove
+
+// Native views retain runtime preset expressions; historical codecs stay fixed.
+//go:generate go tool dynssz-gen -config generate-native022.yaml -remove

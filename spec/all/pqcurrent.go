@@ -27,8 +27,11 @@ const CurrentPQSpec = "ETH2030_PQ_CURRENT_SSZ"
 // Callers should apply it to the spec snapshot before constructing dynamic SSZ.
 func ConfigureCurrentPQSSZ(spec map[string]any) {
 	delete(spec, CurrentPQSpec)
-	if spec["CONSENSUS_PROFILE"] == "pq8288-87000095-sighash-v1" {
+	switch spec["CONSENSUS_PROFILE"] {
+	case "pq8288-87000095-sighash-v1":
 		spec[CurrentPQSpec] = uint64(1)
+	case "eip8288-7188434f-pq780d3d1f-v1", "eip8288-7188434f-pq780d3d1f-il-v1":
+		spec[CurrentPQSpec] = uint64(2)
 	}
 }
 
@@ -40,8 +43,30 @@ func currentPQView(view any, ds sszutils.DynamicSpecs) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !found || enabled != 1 {
+	if !found || (enabled != 1 && enabled != 2) {
 		return view, nil
+	}
+	if enabled == 2 {
+		switch view.(type) {
+		case *pq.BeaconState:
+			return (*pq.BeaconStateV022)(nil), nil
+		case *pq.BeaconBlockBody:
+			return (*pq.BeaconBlockBodyV022)(nil), nil
+		case *pq.BeaconBlock:
+			return (*pq.BeaconBlockV022)(nil), nil
+		case *pq.SignedBeaconBlock:
+			return (*pq.SignedBeaconBlockV022)(nil), nil
+		case *pq.Attestation:
+			return (*pq.AttestationV022)(nil), nil
+		case *pq.AggregateAndProof:
+			return (*pq.AggregateAndProofV022)(nil), nil
+		case *pq.SignedAggregateAndProof:
+			return (*pq.SignedAggregateAndProofV022)(nil), nil
+		case *pq.SignedExecutionPayloadBid:
+			return (*pq.SignedExecutionPayloadBidV022)(nil), nil
+		case *pq.SignedExecutionPayloadEnvelope:
+			return (*pq.SignedExecutionPayloadEnvelopePrivateV022)(nil), nil
+		}
 	}
 	switch view.(type) {
 	case *gloas.ExecutionPayload:

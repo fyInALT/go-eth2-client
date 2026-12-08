@@ -36,26 +36,27 @@ import (
 // of fields from every fork. Fields populated on a given instance depend on
 // Version.
 type BeaconBlockBody struct {
-	Version                   version.DataVersion
-	RANDAOReveal              phase0.BLSSignature
-	ETH1Data                  *phase0.ETH1Data
-	Graffiti                  [32]byte
-	ProposerSlashings         []*phase0.ProposerSlashing
-	AttesterSlashings         []*AttesterSlashing
-	Attestations              []*Attestation
-	Deposits                  []*phase0.Deposit
-	VoluntaryExits            []*phase0.SignedVoluntaryExit
-	SyncAggregate             *altair.SyncAggregate
-	ExecutionPayload          *ExecutionPayload
-	BLSToExecutionChanges     []*capella.SignedBLSToExecutionChange
-	BlobKZGCommitments        []deneb.KZGCommitment
-	ExecutionRequests         *ExecutionRequests
-	SignedExecutionPayloadBid *SignedExecutionPayloadBid
-	PayloadAttestations       []*gloas.PayloadAttestation
-	ParentExecutionRequests   *ExecutionRequests
-	VRFReveal                 pq.VRFProof
-	XMSSProposerSlashings     []*pq.ProposerSlashing
-	AttestationProof          []byte
+	Version                     version.DataVersion
+	RANDAOReveal                phase0.BLSSignature
+	ETH1Data                    *phase0.ETH1Data
+	Graffiti                    [32]byte
+	ProposerSlashings           []*phase0.ProposerSlashing
+	AttesterSlashings           []*AttesterSlashing
+	Attestations                []*Attestation
+	Deposits                    []*phase0.Deposit
+	VoluntaryExits              []*phase0.SignedVoluntaryExit
+	SyncAggregate               *altair.SyncAggregate
+	ExecutionPayload            *ExecutionPayload
+	BLSToExecutionChanges       []*capella.SignedBLSToExecutionChange
+	BlobKZGCommitments          []deneb.KZGCommitment
+	ExecutionRequests           *ExecutionRequests
+	SignedExecutionPayloadBid   *SignedExecutionPayloadBid
+	PayloadAttestations         []*gloas.PayloadAttestation
+	ParentExecutionRequests     *ExecutionRequests
+	VRFReveal                   pq.VRFProof
+	XMSSProposerSlashings       []*pq.ProposerSlashing
+	NativeXMSSProposerSlashings []*pq.ProposerSlashingV022
+	AttestationProof            []byte
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -158,7 +159,9 @@ func (b *BeaconBlockBody) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) 
 func (b *BeaconBlockBody) populateVersion(v version.DataVersion) {
 	b.Version = v
 
-	if v == version.DataVersionPQ && len(b.ProposerSlashings) != len(b.XMSSProposerSlashings) {
+	if v == version.DataVersionPQ && len(b.NativeXMSSProposerSlashings) > 0 {
+		b.ProposerSlashings = pq.LegacyProposerSlashingsV022(b.NativeXMSSProposerSlashings)
+	} else if v == version.DataVersionPQ && len(b.ProposerSlashings) != len(b.XMSSProposerSlashings) {
 		b.ProposerSlashings = pq.LegacyProposerSlashings(b.XMSSProposerSlashings)
 	}
 
@@ -240,7 +243,7 @@ func beaconBlockBodyVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.BeaconBlockBody:
 		return version.DataVersionHeze, nil
-	case *pq.BeaconBlockBody, *pq.BeaconBlockBodyCurrent:
+	case *pq.BeaconBlockBody, *pq.BeaconBlockBodyCurrent, *pq.BeaconBlockBodyV022:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("BeaconBlockBody: unsupported view type %T", view)

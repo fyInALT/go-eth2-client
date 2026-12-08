@@ -29,15 +29,16 @@ import (
 
 // SignedExecutionPayloadBid is a fork-agnostic signed execution payload bid.
 type SignedExecutionPayloadBid struct {
-	Version       version.DataVersion
-	Message       *ExecutionPayloadBid
-	Signature     phase0.BLSSignature
-	XMSSSignature pq.XMSSSignature
+	Version             version.DataVersion
+	Message             *ExecutionPayloadBid
+	Signature           phase0.BLSSignature
+	XMSSSignature       pq.XMSSSignature
+	NativeXMSSSignature pq.XMSSSignatureV022
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
-func (s *SignedExecutionPayloadBid) viewType() (any, error) {
+func (s *SignedExecutionPayloadBid) legacyViewType() (any, error) {
 	switch s.Version {
 	case version.DataVersionGloas:
 		return (*gloas.SignedExecutionPayloadBid)(nil), nil
@@ -52,7 +53,7 @@ func (s *SignedExecutionPayloadBid) viewType() (any, error) {
 
 // MarshalSSZDyn marshals the signed bid using the view that matches Version.
 func (s *SignedExecutionPayloadBid) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
-	view, err := s.viewType()
+	view, err := s.sszViewType(ds)
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +73,7 @@ func (s *SignedExecutionPayloadBid) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf 
 
 // SizeSSZDyn returns the SSZ size of the signed bid for the active Version.
 func (s *SignedExecutionPayloadBid) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
-	view, err := s.viewType()
+	view, err := s.sszViewType(ds)
 	if err != nil {
 		return 0
 	}
@@ -92,7 +93,7 @@ func (s *SignedExecutionPayloadBid) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
 
 // UnmarshalSSZDyn decodes the signed bid into the view that matches Version.
 func (s *SignedExecutionPayloadBid) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) error {
-	view, err := s.viewType()
+	view, err := s.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -159,7 +160,7 @@ func signedExecutionPayloadBidVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.SignedExecutionPayloadBid:
 		return version.DataVersionHeze, nil
-	case *pq.SignedExecutionPayloadBid:
+	case *pq.SignedExecutionPayloadBid, *pq.SignedExecutionPayloadBidV022:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("SignedExecutionPayloadBid: unsupported view type %T", view)
@@ -168,7 +169,7 @@ func signedExecutionPayloadBidVersion(view any) (version.DataVersion, error) {
 
 // HashTreeRootWithDyn computes the SSZ hash tree root using the active Version's view.
 func (s *SignedExecutionPayloadBid) HashTreeRootWithDyn(ds sszutils.DynamicSpecs, hh sszutils.HashWalker) error {
-	view, err := s.viewType()
+	view, err := s.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -265,4 +266,15 @@ func (s *SignedExecutionPayloadBid) UnmarshalYAML(data []byte) error {
 	s.populateVersion(s.Version)
 
 	return nil
+}
+
+func (s *SignedExecutionPayloadBid) sszViewType(ds sszutils.DynamicSpecs) (any, error) {
+	view, err := s.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+	return currentPQView(view, ds)
+}
+func (s *SignedExecutionPayloadBid) viewType() (any, error) {
+	return s.sszViewType(dynssz.GetGlobalDynSsz())
 }

@@ -40,7 +40,7 @@ type Attestation struct {
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
-func (a *Attestation) viewType() (any, error) {
+func (a *Attestation) legacyViewType() (any, error) {
 	switch a.Version {
 	case version.DataVersionPhase0,
 		version.DataVersionAltair,
@@ -63,7 +63,7 @@ func (a *Attestation) viewType() (any, error) {
 
 // MarshalSSZDyn marshals the attestation using the view that matches Version.
 func (a *Attestation) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
-	view, err := a.viewType()
+	view, err := a.sszViewType(ds)
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +83,7 @@ func (a *Attestation) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byt
 
 // SizeSSZDyn returns the SSZ size of the attestation for the active Version.
 func (a *Attestation) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
-	view, err := a.viewType()
+	view, err := a.sszViewType(ds)
 	if err != nil {
 		return 0
 	}
@@ -103,7 +103,7 @@ func (a *Attestation) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
 
 // UnmarshalSSZDyn decodes the attestation into the view that matches Version.
 func (a *Attestation) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) error {
-	view, err := a.viewType()
+	view, err := a.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -168,7 +168,7 @@ func attestationVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionElectra, nil
 	case *gloas.Attestation:
 		return version.DataVersionGloas, nil
-	case *pq.Attestation:
+	case *pq.Attestation, *pq.AttestationV022:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("Attestation: unsupported view type %T", view)
@@ -177,7 +177,7 @@ func attestationVersion(view any) (version.DataVersion, error) {
 
 // HashTreeRootWithDyn computes the SSZ hash tree root using the active Version's view.
 func (a *Attestation) HashTreeRootWithDyn(ds sszutils.DynamicSpecs, hh sszutils.HashWalker) error {
-	view, err := a.viewType()
+	view, err := a.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -278,4 +278,15 @@ func (a *Attestation) UnmarshalYAML(data []byte) error {
 	a.populateVersion(a.Version)
 
 	return nil
+}
+
+func (a *Attestation) sszViewType(ds sszutils.DynamicSpecs) (any, error) {
+	view, err := a.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+	return currentPQView(view, ds)
+}
+func (a *Attestation) viewType() (any, error) {
+	return a.sszViewType(dynssz.GetGlobalDynSsz())
 }

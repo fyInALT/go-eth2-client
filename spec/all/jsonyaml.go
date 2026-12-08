@@ -375,3 +375,13 @@ func copyValue(src, dst reflect.Value) error {
 		return fmt.Errorf("cannot copy %s to %s", src.Type(), dst.Type())
 	}
 }
+
+// unmarshalAsSpecifiedView keeps request-local profile selection independent of
+// the global codec used by convenience methods and retained explorer indexing.
+func unmarshalAsSpecifiedView(dst any, view any, data []byte) error {
+	inst := reflect.New(reflect.TypeOf(view).Elem()).Interface()
+	if err := json.Unmarshal(data, inst); err != nil {
+		return err
+	}
+	return copyByName(inst, dst)
+}

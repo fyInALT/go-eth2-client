@@ -39,7 +39,7 @@ type AggregateAndProof struct {
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
-func (a *AggregateAndProof) viewType() (any, error) {
+func (a *AggregateAndProof) legacyViewType() (any, error) {
 	switch a.Version {
 	case version.DataVersionPhase0,
 		version.DataVersionAltair,
@@ -64,7 +64,7 @@ func (a *AggregateAndProof) viewType() (any, error) {
 
 // MarshalSSZDyn marshals the proof using the view that matches Version.
 func (a *AggregateAndProof) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
-	view, err := a.viewType()
+	view, err := a.sszViewType(ds)
 	if err != nil {
 		return nil, err
 	}
@@ -84,7 +84,7 @@ func (a *AggregateAndProof) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) 
 
 // SizeSSZDyn returns the SSZ size of the proof for the active Version.
 func (a *AggregateAndProof) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
-	view, err := a.viewType()
+	view, err := a.sszViewType(ds)
 	if err != nil {
 		return 0
 	}
@@ -104,7 +104,7 @@ func (a *AggregateAndProof) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
 
 // UnmarshalSSZDyn decodes the proof into the view that matches Version.
 func (a *AggregateAndProof) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) error {
-	view, err := a.viewType()
+	view, err := a.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -172,7 +172,7 @@ func aggregateAndProofVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionElectra, nil
 	case *gloas.AggregateAndProof:
 		return version.DataVersionGloas, nil
-	case *pq.AggregateAndProof:
+	case *pq.AggregateAndProof, *pq.AggregateAndProofV022:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("AggregateAndProof: unsupported view type %T", view)
@@ -181,7 +181,7 @@ func aggregateAndProofVersion(view any) (version.DataVersion, error) {
 
 // HashTreeRootWithDyn computes the SSZ hash tree root using the active Version's view.
 func (a *AggregateAndProof) HashTreeRootWithDyn(ds sszutils.DynamicSpecs, hh sszutils.HashWalker) error {
-	view, err := a.viewType()
+	view, err := a.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -278,4 +278,15 @@ func (a *AggregateAndProof) UnmarshalYAML(data []byte) error {
 	a.populateVersion(a.Version)
 
 	return nil
+}
+
+func (a *AggregateAndProof) sszViewType(ds sszutils.DynamicSpecs) (any, error) {
+	view, err := a.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+	return currentPQView(view, ds)
+}
+func (a *AggregateAndProof) viewType() (any, error) {
+	return a.sszViewType(dynssz.GetGlobalDynSsz())
 }

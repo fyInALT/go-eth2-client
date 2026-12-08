@@ -87,7 +87,11 @@ func (s *Service) AgnosticSignedBeaconBlock(ctx context.Context,
 			return nil, errors.Join(fmt.Errorf("failed to decode %s signed beacon block", httpResponse.consensusVersion), err)
 		}
 	case ContentTypeJSON:
-		if err := block.UnmarshalJSON(httpResponse.body); err != nil {
+		ds, err := s.dynSSZForRequest(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if _, err := decodeAgnosticJSONResponse(httpResponse.body, block, ds); err != nil {
 			return nil, errors.Join(fmt.Errorf("failed to decode %s signed beacon block", httpResponse.consensusVersion), err)
 		}
 	default:

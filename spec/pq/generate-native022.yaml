@@ -1,0 +1,38 @@
+package: .
+without-fastssz: true
+
+types:
+  - name: SignedBeaconBlockHeaderV022
+    output: signedbeaconblockheaderv022_ssz.go
+  - name: ProposerSlashingV022
+    output: proposerslashingv022_ssz.go
+  - name: ValidatorPreregistrationV022
+    output: validatorpreregistrationv022_ssz.go
+  - name: BuilderPreregistrationV022
+    output: builderpreregistrationv022_ssz.go
+  - name: AttestationV022
+    output: attestationv022_ssz.go
+  - name: AggregateAndProofV022
+    output: aggregateandproofv022_ssz.go
+  - name: SignedAggregateAndProofV022
+    output: signedaggregateandproofv022_ssz.go
+  - name: SingleAttestationV022
+    output: singleattestationv022_ssz.go
+  - name: PayloadAttestationMessageV022
+    output: payloadattestationmessagev022_ssz.go
+  - name: SignedExecutionPayloadBidV022
+    output: signedexecutionpayloadbidv022_ssz.go
+  - name: BeaconBlockBodyV022
+    output: beaconblockbodyv022_ssz.go
+  - name: BeaconBlockV022
+    output: beaconblockv022_ssz.go
+  - name: SignedBeaconBlockV022
+    output: signedbeaconblockv022_ssz.go
+  - name: SignedExecutionPayloadEnvelopeV022
+    output: signedexecutionpayloadenvelopev022_ssz.go
+  - name: BeaconStateV022
+    output: beaconstatev022_ssz.go
+  - name: ExecutionPayloadEnvelopeV022
+    output: executionpayloadenvelopev022_ssz.go
+  - name: SignedExecutionPayloadEnvelopePrivateV022
+    output: signedexecutionpayloadenvelopeprivatev022_ssz.go

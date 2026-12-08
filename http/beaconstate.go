@@ -88,7 +88,11 @@ func (s *Service) AgnosticBeaconState(ctx context.Context,
 			return nil, errors.Join(fmt.Errorf("failed to decode %s beacon state", httpResponse.consensusVersion), err)
 		}
 	case ContentTypeJSON:
-		if err := state.UnmarshalJSON(httpResponse.body); err != nil {
+		ds, err := s.dynSSZForRequest(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if _, err := decodeAgnosticJSONResponse(httpResponse.body, state, ds); err != nil {
 			return nil, errors.Join(fmt.Errorf("failed to decode %s beacon state", httpResponse.consensusVersion), err)
 		}
 	default:

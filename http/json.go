@@ -14,9 +14,11 @@
 package http
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/pk910/dynamic-ssz/sszutils"
 	"io"
 
 	"github.com/ethpandaops/go-eth2-client/spec/phase0"
@@ -70,4 +72,22 @@ func decodeJSONResponse[T any](body io.Reader, res T) (T, map[string]any, error)
 	}
 
 	return data, metadata, nil
+}
+
+// decodeAgnosticJSONResponse extracts the Beacon API data wrapper and uses the
+// request's own spec snapshot, without mutating process-global profile state.
+func decodeAgnosticJSONResponse(body []byte, dst interface {
+	UnmarshalJSONWithSpecs([]byte, sszutils.DynamicSpecs) error
+}, ds sszutils.DynamicSpecs) (map[string]any, error) {
+	data, metadata, err := decodeJSONResponse(bytes.NewReader(body), json.RawMessage{})
+	if err != nil {
+		return nil, err
+	}
+	if len(data) == 0 || bytes.Equal(data, []byte("null")) {
+		return nil, errors.New("missing Beacon API data")
+	}
+	if err := dst.UnmarshalJSONWithSpecs(data, ds); err != nil {
+		return nil, err
+	}
+	return metadata, nil
 }

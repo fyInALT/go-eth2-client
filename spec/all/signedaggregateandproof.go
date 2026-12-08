@@ -29,15 +29,16 @@ import (
 
 // SignedAggregateAndProof is a fork-agnostic signed aggregate and proof.
 type SignedAggregateAndProof struct {
-	Version       version.DataVersion
-	Message       *AggregateAndProof
-	Signature     phase0.BLSSignature
-	XMSSSignature pq.XMSSSignature
+	Version             version.DataVersion
+	Message             *AggregateAndProof
+	Signature           phase0.BLSSignature
+	XMSSSignature       pq.XMSSSignature
+	NativeXMSSSignature pq.XMSSSignatureV022
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
 // descriptor for the active Version.
-func (s *SignedAggregateAndProof) viewType() (any, error) {
+func (s *SignedAggregateAndProof) legacyViewType() (any, error) {
 	switch s.Version {
 	case version.DataVersionPhase0,
 		version.DataVersionAltair,
@@ -60,7 +61,7 @@ func (s *SignedAggregateAndProof) viewType() (any, error) {
 
 // MarshalSSZDyn marshals the signed proof using the view that matches Version.
 func (s *SignedAggregateAndProof) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) ([]byte, error) {
-	view, err := s.viewType()
+	view, err := s.sszViewType(ds)
 	if err != nil {
 		return nil, err
 	}
@@ -80,7 +81,7 @@ func (s *SignedAggregateAndProof) MarshalSSZDyn(ds sszutils.DynamicSpecs, buf []
 
 // SizeSSZDyn returns the SSZ size of the signed proof for the active Version.
 func (s *SignedAggregateAndProof) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
-	view, err := s.viewType()
+	view, err := s.sszViewType(ds)
 	if err != nil {
 		return 0
 	}
@@ -100,7 +101,7 @@ func (s *SignedAggregateAndProof) SizeSSZDyn(ds sszutils.DynamicSpecs) int {
 
 // UnmarshalSSZDyn decodes the signed proof into the view that matches Version.
 func (s *SignedAggregateAndProof) UnmarshalSSZDyn(ds sszutils.DynamicSpecs, buf []byte) error {
-	view, err := s.viewType()
+	view, err := s.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -169,7 +170,7 @@ func signedAggregateAndProofVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionElectra, nil
 	case *gloas.SignedAggregateAndProof:
 		return version.DataVersionGloas, nil
-	case *pq.SignedAggregateAndProof:
+	case *pq.SignedAggregateAndProof, *pq.SignedAggregateAndProofV022:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("SignedAggregateAndProof: unsupported view type %T", view)
@@ -178,7 +179,7 @@ func signedAggregateAndProofVersion(view any) (version.DataVersion, error) {
 
 // HashTreeRootWithDyn computes the SSZ hash tree root using the active Version's view.
 func (s *SignedAggregateAndProof) HashTreeRootWithDyn(ds sszutils.DynamicSpecs, hh sszutils.HashWalker) error {
-	view, err := s.viewType()
+	view, err := s.sszViewType(ds)
 	if err != nil {
 		return err
 	}
@@ -275,4 +276,15 @@ func (s *SignedAggregateAndProof) UnmarshalYAML(data []byte) error {
 	s.populateVersion(s.Version)
 
 	return nil
+}
+
+func (s *SignedAggregateAndProof) sszViewType(ds sszutils.DynamicSpecs) (any, error) {
+	view, err := s.legacyViewType()
+	if err != nil {
+		return nil, err
+	}
+	return currentPQView(view, ds)
+}
+func (s *SignedAggregateAndProof) viewType() (any, error) {
+	return s.sszViewType(dynssz.GetGlobalDynSsz())
 }

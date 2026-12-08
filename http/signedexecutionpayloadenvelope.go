@@ -122,12 +122,14 @@ func (s *Service) AgnosticSignedExecutionPayloadEnvelope(ctx context.Context,
 			return nil, errors.Join(fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion), err)
 		}
 	case ContentTypeJSON:
-		decoded, jsonMetadata, err := decodeJSONResponse(bytes.NewReader(httpResponse.body), envelope)
+		ds, err := s.dynSSZForRequest(ctx)
+		if err != nil {
+			return nil, err
+		}
+		jsonMetadata, err := decodeAgnosticJSONResponse(httpResponse.body, envelope, ds)
 		if err != nil {
 			return nil, errors.Join(fmt.Errorf("failed to decode %s signed execution payload envelope", httpResponse.consensusVersion), err)
 		}
-
-		envelope = decoded
 
 		maps.Copy(metadata, jsonMetadata)
 	default:

@@ -193,7 +193,7 @@ func beaconBlockVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.BeaconBlock:
 		return version.DataVersionHeze, nil
-	case *pq.BeaconBlock, *pq.BeaconBlockCurrent:
+	case *pq.BeaconBlock, *pq.BeaconBlockCurrent, *pq.BeaconBlockV022:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("BeaconBlock: unsupported view type %T", view)

@@ -38,3 +38,30 @@ Current fixed XMSSSignatureSize2404 and legacy PTC dimensions do not decode the
 new native profile. Extend the existing all-view codec architecture with
 separate native signatures/schema and explicit profile context, preserving old
 types and roots. No native client completion or whole-network result is claimed.
+
+## Native SDK022 codecs qualified locally
+
+Added a separate 1556-byte signature namespace and progressive PQ780d3d1f
+block, state, attestation, bid and preregistration types. Native expiry values
+are epochs; the PTC window uses PTC_SIZE_PQ (minimal8/mainnet32). Native
+committee bitvectors use exact bit sizes and reject nonzero minimal padding.
+Historical BLS,2404-byte and private87000095 types and expected roots remain
+unchanged. Native selection requires one of the two explicit pq780d3d1f
+private profiles; neither decoding nor a supplied numeric selector activates it.
+
+All52 unchanged reference SSZ/hash oracles pass through the direct codecs.
+The44 shared agnostic views match the same byte/root oracles. Four additional
+independent Python oracles cover the private20-field envelope with empty and
+nonempty proof bytes; these are explicitly private encoding-only fixtures.
+Carried leaf4660 is preserved; no signature padding/truncation is allowed.
+HTTP-local SSZ/JSON tests cover mainnet/minimal block,state and envelope reads
+with a deliberately historical global codec. Fixed a real JSON wrapper and
+profile-selection bug: the agnostic HTTP APIs now extract data and decode with
+their own immutable spec snapshot. Original live-endpoint TestMain is retained;
+new local API tests execute independently under http/apitest.
+
+Validation: full module347 top-level tests passed,16 existing skips reported
+separately; focused race33 passed,one existing skip; go vet ./... passed.
+Final focused tests and reproducible code generation also passed. No new skips
+or expected-root edits. Full Dora/native-network acceptance and hosted CI are
+still required before claiming deployment readiness.

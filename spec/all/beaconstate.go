@@ -37,61 +37,63 @@ import (
 // BeaconState is a fork-agnostic beacon state containing the union of fields
 // from every fork. Fields populated on a given instance depend on Version.
 type BeaconState struct {
-	Version                       version.DataVersion
-	GenesisTime                   uint64
-	GenesisValidatorsRoot         phase0.Root
-	Slot                          phase0.Slot
-	Fork                          *phase0.Fork
-	LatestBlockHeader             *phase0.BeaconBlockHeader
-	BlockRoots                    []phase0.Root
-	StateRoots                    []phase0.Root
-	HistoricalRoots               []phase0.Root
-	ETH1Data                      *phase0.ETH1Data
-	ETH1DataVotes                 []*phase0.ETH1Data
-	ETH1DepositIndex              uint64
-	Validators                    []*phase0.Validator
-	Balances                      []phase0.Gwei
-	RANDAOMixes                   []phase0.Root
-	Slashings                     []phase0.Gwei
-	PreviousEpochAttestations     []*phase0.PendingAttestation
-	CurrentEpochAttestations      []*phase0.PendingAttestation
-	PreviousEpochParticipation    []altair.ParticipationFlags
-	CurrentEpochParticipation     []altair.ParticipationFlags
-	JustificationBits             bitfield.Bitvector4
-	PreviousJustifiedCheckpoint   *phase0.Checkpoint
-	CurrentJustifiedCheckpoint    *phase0.Checkpoint
-	FinalizedCheckpoint           *phase0.Checkpoint
-	InactivityScores              []uint64
-	CurrentSyncCommittee          *altair.SyncCommittee
-	NextSyncCommittee             *altair.SyncCommittee
-	LatestExecutionPayloadHeader  *ExecutionPayloadHeader
-	LatestBlockHash               phase0.Hash32
-	NextWithdrawalIndex           capella.WithdrawalIndex
-	NextWithdrawalValidatorIndex  phase0.ValidatorIndex
-	HistoricalSummaries           []*capella.HistoricalSummary
-	DepositRequestsStartIndex     uint64
-	DepositBalanceToConsume       phase0.Gwei
-	ExitBalanceToConsume          phase0.Gwei
-	EarliestExitEpoch             phase0.Epoch
-	ConsolidationBalanceToConsume phase0.Gwei
-	EarliestConsolidationEpoch    phase0.Epoch
-	PendingDeposits               []*electra.PendingDeposit
-	PendingPartialWithdrawals     []*electra.PendingPartialWithdrawal
-	PendingConsolidations         []*electra.PendingConsolidation
-	ProposerLookahead             []phase0.ValidatorIndex
-	Builders                      []*gloas.Builder
-	NextWithdrawalBuilderIndex    gloas.BuilderIndex
-	ExecutionPayloadAvailability  []uint8
-	BuilderPendingPayments        []*gloas.BuilderPendingPayment
-	BuilderPendingWithdrawals     []*gloas.BuilderPendingWithdrawal
-	LatestExecutionPayloadBid     *ExecutionPayloadBid
-	PayloadExpectedWithdrawals    []*capella.Withdrawal
-	PTCWindow                     [][]phase0.ValidatorIndex
-	XMSSValidators                []*pq.Validator
-	XMSSBuilders                  []*pq.Builder
-	ValidatorPreregistrations     []*pq.ValidatorPreregistration
-	BuilderPreregistrations       []*pq.BuilderPreregistration
-	AggregationCommitteeWindow    [][][]phase0.ValidatorIndex
+	Version                         version.DataVersion
+	GenesisTime                     uint64
+	GenesisValidatorsRoot           phase0.Root
+	Slot                            phase0.Slot
+	Fork                            *phase0.Fork
+	LatestBlockHeader               *phase0.BeaconBlockHeader
+	BlockRoots                      []phase0.Root
+	StateRoots                      []phase0.Root
+	HistoricalRoots                 []phase0.Root
+	ETH1Data                        *phase0.ETH1Data
+	ETH1DataVotes                   []*phase0.ETH1Data
+	ETH1DepositIndex                uint64
+	Validators                      []*phase0.Validator
+	Balances                        []phase0.Gwei
+	RANDAOMixes                     []phase0.Root
+	Slashings                       []phase0.Gwei
+	PreviousEpochAttestations       []*phase0.PendingAttestation
+	CurrentEpochAttestations        []*phase0.PendingAttestation
+	PreviousEpochParticipation      []altair.ParticipationFlags
+	CurrentEpochParticipation       []altair.ParticipationFlags
+	JustificationBits               bitfield.Bitvector4
+	PreviousJustifiedCheckpoint     *phase0.Checkpoint
+	CurrentJustifiedCheckpoint      *phase0.Checkpoint
+	FinalizedCheckpoint             *phase0.Checkpoint
+	InactivityScores                []uint64
+	CurrentSyncCommittee            *altair.SyncCommittee
+	NextSyncCommittee               *altair.SyncCommittee
+	LatestExecutionPayloadHeader    *ExecutionPayloadHeader
+	LatestBlockHash                 phase0.Hash32
+	NextWithdrawalIndex             capella.WithdrawalIndex
+	NextWithdrawalValidatorIndex    phase0.ValidatorIndex
+	HistoricalSummaries             []*capella.HistoricalSummary
+	DepositRequestsStartIndex       uint64
+	DepositBalanceToConsume         phase0.Gwei
+	ExitBalanceToConsume            phase0.Gwei
+	EarliestExitEpoch               phase0.Epoch
+	ConsolidationBalanceToConsume   phase0.Gwei
+	EarliestConsolidationEpoch      phase0.Epoch
+	PendingDeposits                 []*electra.PendingDeposit
+	PendingPartialWithdrawals       []*electra.PendingPartialWithdrawal
+	PendingConsolidations           []*electra.PendingConsolidation
+	ProposerLookahead               []phase0.ValidatorIndex
+	Builders                        []*gloas.Builder
+	NextWithdrawalBuilderIndex      gloas.BuilderIndex
+	ExecutionPayloadAvailability    []uint8
+	BuilderPendingPayments          []*gloas.BuilderPendingPayment
+	BuilderPendingWithdrawals       []*gloas.BuilderPendingWithdrawal
+	LatestExecutionPayloadBid       *ExecutionPayloadBid
+	PayloadExpectedWithdrawals      []*capella.Withdrawal
+	PTCWindow                       [][]phase0.ValidatorIndex
+	XMSSValidators                  []*pq.Validator
+	XMSSBuilders                    []*pq.Builder
+	ValidatorPreregistrations       []*pq.ValidatorPreregistration
+	BuilderPreregistrations         []*pq.BuilderPreregistration
+	NativeValidatorPreregistrations []*pq.ValidatorPreregistrationV022
+	NativeBuilderPreregistrations   []*pq.BuilderPreregistrationV022
+	AggregationCommitteeWindow      [][][]phase0.ValidatorIndex
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -259,7 +261,7 @@ func beaconStateVersion(view any) (version.DataVersion, error) {
 		return version.DataVersionGloas, nil
 	case *heze.BeaconState:
 		return version.DataVersionHeze, nil
-	case *pq.BeaconState, *pq.BeaconStateCurrent:
+	case *pq.BeaconState, *pq.BeaconStateCurrent, *pq.BeaconStateV022:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("BeaconState: unsupported view type %T", view)
@@ -383,4 +385,17 @@ func (b *BeaconState) viewType() (any, error) {
 	}
 
 	return currentPQView(view, dynssz.GetGlobalDynSsz())
+}
+
+// UnmarshalJSONWithSpecs decodes with the caller's immutable chain spec snapshot.
+func (b *BeaconState) UnmarshalJSONWithSpecs(data []byte, ds sszutils.DynamicSpecs) error {
+	view, err := b.sszViewType(ds)
+	if err != nil {
+		return err
+	}
+	if err := unmarshalAsSpecifiedView(b, view, data); err != nil {
+		return err
+	}
+	b.populateVersion(b.Version)
+	return nil
 }

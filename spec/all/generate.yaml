@@ -15,6 +15,7 @@ types:
       - ../gloas.BeaconState
       - ../heze.BeaconState
       - ../pq.BeaconState
+      - ../pq.BeaconStateV022
       - ../pq.BeaconStateCurrent
 
   - name: BeaconBlockBody
@@ -30,6 +31,7 @@ types:
       - ../gloas.BeaconBlockBody
       - ../heze.BeaconBlockBody
       - ../pq.BeaconBlockBody
+      - ../pq.BeaconBlockBodyV022
       - ../pq.BeaconBlockBodyCurrent
 
   - name: BeaconBlock
@@ -45,6 +47,7 @@ types:
       - ../gloas.BeaconBlock
       - ../heze.BeaconBlock
       - ../pq.BeaconBlock
+      - ../pq.BeaconBlockV022
       - ../pq.BeaconBlockCurrent
 
   - name: SignedBeaconBlock
@@ -60,6 +63,7 @@ types:
       - ../gloas.SignedBeaconBlock
       - ../heze.SignedBeaconBlock
       - ../pq.SignedBeaconBlock
+      - ../pq.SignedBeaconBlockV022
       - ../pq.SignedBeaconBlockCurrent
 
   - name: ExecutionPayload
@@ -88,6 +92,7 @@ types:
       - ../electra.Attestation
       - ../gloas.Attestation
       - ../pq.Attestation
+      - ../pq.AttestationV022
 
   - name: AttesterSlashing
     output: attesterslashing_ssz.go
@@ -117,6 +122,7 @@ types:
       - ../electra.AggregateAndProof
       - ../gloas.AggregateAndProof
       - ../pq.AggregateAndProof
+      - ../pq.AggregateAndProofV022
 
   - name: SignedAggregateAndProof
     output: signedaggregateandproof_ssz.go
@@ -126,6 +132,7 @@ types:
       - ../electra.SignedAggregateAndProof
       - ../gloas.SignedAggregateAndProof
       - ../pq.SignedAggregateAndProof
+      - ../pq.SignedAggregateAndProofV022
 
   - name: ExecutionPayloadBid
     output: executionpayloadbid_ssz.go
@@ -141,6 +148,7 @@ types:
       - ../gloas.SignedExecutionPayloadBid
       - ../heze.SignedExecutionPayloadBid
       - ../pq.SignedExecutionPayloadBid
+      - ../pq.SignedExecutionPayloadBidV022
 
   - name: ExecutionPayloadEnvelope
     output: executionpayloadenvelope_ssz.go
@@ -156,6 +164,7 @@ types:
     views:
       - ../gloas.SignedExecutionPayloadEnvelope
       - ../pq.SignedExecutionPayloadEnvelope
+      - ../pq.SignedExecutionPayloadEnvelopePrivateV022
       - ../pq.SignedExecutionPayloadEnvelopeCurrent
 
   - name: ExecutionRequests

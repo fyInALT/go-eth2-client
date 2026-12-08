@@ -1,9 +1,9 @@
 ## Native PQ780d3d1f SDK022 codec namespace
 
-- [ ] Read exact source schema/PTC/progressive indices and preserve historical2404-byte types and roots.
-- [ ] Add native1556-byte types/views and select only explicit supported native genesis profiles, without signature padding.
+- [x] Read exact source schema/PTC/progressive indices and preserve historical2404-byte types and roots.
+- [x] Add native1556-byte types/views and select only explicit supported native genesis profiles, without signature padding.
 - [ ] Retain profile context across JSON/SSZ/hash/retained reads and reject cross-family bytes.
-- [ ] Verify all52 unchanged mainnet/minimal CL/reference fixtures and original regressions, including HTTP and legacy roots.
+- [x] Verify all52 unchanged mainnet/minimal CL/reference fixtures and original regressions, including HTTP and legacy roots.
 - [ ] Run full normal/race/lint generation and commit independently before advancing Dora's submodule reference.
 
 # Current private PQ schema integration

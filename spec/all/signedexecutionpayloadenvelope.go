@@ -30,10 +30,11 @@ import (
 // envelope. Currently only gloas defines this container; later forks that
 // share the schema will reuse the gloas view.
 type SignedExecutionPayloadEnvelope struct {
-	Version       version.DataVersion
-	Message       *ExecutionPayloadEnvelope
-	Signature     phase0.BLSSignature
-	XMSSSignature pq.XMSSSignature
+	Version             version.DataVersion
+	Message             *ExecutionPayloadEnvelope
+	Signature           phase0.BLSSignature
+	XMSSSignature       pq.XMSSSignature
+	NativeXMSSSignature pq.XMSSSignatureV022
 }
 
 // viewType returns the fork-specific schema type pointer used as the view
@@ -156,7 +157,7 @@ func signedExecutionPayloadEnvelopeVersion(view any) (version.DataVersion, error
 	switch view.(type) {
 	case *gloas.SignedExecutionPayloadEnvelope:
 		return version.DataVersionGloas, nil
-	case *pq.SignedExecutionPayloadEnvelope, *pq.SignedExecutionPayloadEnvelopeCurrent:
+	case *pq.SignedExecutionPayloadEnvelope, *pq.SignedExecutionPayloadEnvelopeCurrent, *pq.SignedExecutionPayloadEnvelopePrivateV022:
 		return version.DataVersionPQ, nil
 	default:
 		return version.DataVersionUnknown, fmt.Errorf("SignedExecutionPayloadEnvelope: unsupported view type %T", view)
@@ -283,4 +284,17 @@ func (s *SignedExecutionPayloadEnvelope) viewType() (any, error) {
 	}
 
 	return currentPQView(view, dynssz.GetGlobalDynSsz())
+}
+
+// UnmarshalJSONWithSpecs decodes with the caller's immutable chain spec snapshot.
+func (s *SignedExecutionPayloadEnvelope) UnmarshalJSONWithSpecs(data []byte, ds sszutils.DynamicSpecs) error {
+	view, err := s.sszViewType(ds)
+	if err != nil {
+		return err
+	}
+	if err := unmarshalAsSpecifiedView(s, view, data); err != nil {
+		return err
+	}
+	s.populateVersion(s.Version)
+	return nil
 }
