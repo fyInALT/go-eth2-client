@@ -31,3 +31,10 @@ authenticated by verifying the original proposer XMSS signatures with native
 SDK revision 17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b. This also exposed and fixed
 a JSON allocation panic in named transaction byte slices. Full module tests and
 go vet passed. Hosted validation and downstream explorer acceptance remain open.
+
+## Native SDK022 schema audit started
+
+Current fixed XMSSSignatureSize2404 and legacy PTC dimensions do not decode the
+new native profile. Extend the existing all-view codec architecture with
+separate native signatures/schema and explicit profile context, preserving old
+types and roots. No native client completion or whole-network result is claimed.
